@@ -32,6 +32,8 @@ class LocalGuardrails:
         return inspect_text(text, output=True)
 
     def routes(self, text: str) -> list[str]:
+        if text.strip() == "out_of_scope":
+            raise PolicyViolation("RESTRICTED_TOPIC")
         if len(text) > 100:
             raise PolicyViolation("OUTPUT_SCHEMA")
         routes = [name.strip() for name in text.split(",")]

@@ -63,10 +63,12 @@ class FakeLLM:
                     ("delivery", "logistics"),
                     ("customer", "support"),
                     ("support", "support"),
+                    ("order", "support"),
+                    ("return", "support"),
                 )
                 if keyword in lowered
             ]
-            unique_routes = list(dict.fromkeys(routes)) or ["support"]
+            unique_routes = list(dict.fromkeys(routes)) or ["out_of_scope"]
             result = ",".join(unique_routes)
         elif request.task == "respond":
             result = json.dumps({"answer": "Synthetic run completed."})

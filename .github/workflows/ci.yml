@@ -1,6 +1,37 @@
 name: CI
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Scan committed history for credentials
+        run: >-
+          docker run --rm --network none
+          -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo
+          -v "$GITHUB_WORKSPACE:/repo:ro"
+          zricethezav/gitleaks@sha256:e1b35e12a8c6fa8901f060459cfb6b2fc4c484d3afbe3b029733a3bbfab07055
+          git /repo --redact --no-banner
+      - name: Run Bandit
+        if: ${{ !cancelled() }}
+        run: uvx --from bandit==1.9.4 bandit -r src/clos -ll
+      - name: Audit locked Python dependencies
+        if: ${{ !cancelled() }}
+        run: |
+          uv export --locked --all-groups --no-emit-project --quiet --output-file "$RUNNER_TEMP/clos-requirements.txt"
+          uvx --from pip-audit==2.10.1 pip-audit --disable-pip --no-deps -r "$RUNNER_TEMP/clos-requirements.txt"
+      - name: Audit locked frontend dependencies
+        if: ${{ !cancelled() }}
+        working-directory: apps/web
+        run: npm audit --audit-level=low
   quality:
     runs-on: ubuntu-latest
     services:
@@ -31,6 +62,7 @@ jobs:
     env:
       PUPPETEER_SKIP_DOWNLOAD: "true"
       PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
+      TEST_DOCKER_SANDBOX: "1"
       TEST_MEMORY_SERVICES: "1"
       TEST_MEMORY_BROKER_URL: amqp://clos:clos@localhost:5672//
       DATABASE_ADMIN_URL: postgresql+asyncpg://clos:local-only-change-me@localhost:5432/clos
@@ -43,7 +75,8 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: uv sync --all-groups
+      - run: docker pull python@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89
+      - run: uv sync --locked --all-groups
       - run: uv run python scripts/prepare_test_database.py
       - run: uv run alembic upgrade head
       - run: uv run python scripts/setup_checkpointer.py

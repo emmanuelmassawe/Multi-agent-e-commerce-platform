@@ -78,7 +78,7 @@ def checkpoint_config(tenant_id: UUID, run_id: UUID) -> dict[str, dict[str, str]
 
 
 def load_prompt(name: str) -> str:
-    if name not in {"classify_v1.md", "aggregate_v2.md"}:
+    if name not in {"classify_v2.md", "aggregate_v2.md"}:
         raise ValueError("Unknown versioned prompt")
     prompt_path = Path.cwd() / "prompts" / "supervisor" / name
     return prompt_path.read_text(encoding="utf-8")
@@ -113,7 +113,7 @@ def build_supervisor_graph(
             message = policy.request(state["message"])
         except PolicyViolation as exc:
             return {"status":"failed","policy_reason":str(exc),"response":REFERRAL,"message":"","steps":1}
-        prompt = f"{load_prompt('classify_v1.md')}\n\nUser request:\n{json.dumps(message, ensure_ascii=False)}"
+        prompt = f"{load_prompt('classify_v2.md')}\n\nUser request:\n{json.dumps(message, ensure_ascii=False)}"
         input_estimate = max(1, len(prompt.split()))
         output_limit = budget.max_tokens - input_estimate
         if output_limit < 1:
