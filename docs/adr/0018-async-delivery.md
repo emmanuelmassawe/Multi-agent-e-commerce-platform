@@ -1,7 +1,7 @@
 # 0018. Asynchronous runs and integration delivery
 
 ## Status
-Proposed for owner review.
+Accepted for Phase 6 after technical review of the options and the delivery tests.
 
 ## Context and decision drivers
 A broker outage between a database commit and publish must not lose an accepted request. Clients reconnect to streams and providers redeliver notifications. Only credentials or per-tenant integration secrets establish scope.
@@ -14,6 +14,9 @@ Persist each command with an idempotency fingerprint in the same transaction as 
 
 ## Consequences
 A worker uses one transaction while processing a job. Bound the operation time and cap delivery batches. Recovery resumes from LangGraph checkpoints. No arbitrary destination URL is accepted from API callers.
+
+## Review
+The HTTP admission test exercises concurrent retries through the unique database constraint. The failure-and-replay test recovers a missing shipment using the original job identity. These checks favor the transactional outbox over direct publication after commit. Holding a row lock while the consumer works occupies a database connection. The batch limit and processing timeout bound this cost. Subscriber deduplication remains required when an acknowledgement is lost.
 
 ## Verification
 Concurrent submissions sharing a key returned one run and generated one tool call through a RabbitMQ-backed worker. Integration tests also cover bad signatures, idempotent owner replay, signed outbound receipts and duplicate schedule ticks. See the [delivery tests](../../tests/integration/test_async_delivery.py) and the [local HTTP load measurement](../benchmarks.md#phase-6-run-admission).

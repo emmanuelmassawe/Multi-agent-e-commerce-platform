@@ -32,6 +32,7 @@ from clos.adapters.db.session import tenant_session
 from clos.adapters.delivery_control import DeliveryPaused, check_active
 from clos.application.approvals import ApprovalNotFound
 from clos.application.auth import AuthenticationError, Principal
+from clos.application.guardrails import PolicyViolation
 from clos.application.delivery import JobConflict, verified
 from clos.application.integration_events import OrderCreated, TrackingUpdate
 from clos.apps.api.auth_routes import authenticate, get_auth_service, get_principal
@@ -76,6 +77,8 @@ async def create(
             if not tenant or not tenant.is_active:
                 raise HTTPException(403, "Tenant inactive")
             uid = await submit_run(db, principal.tenant_id, key, body.message, principal.user_id)
+    except PolicyViolation as exc:
+        raise HTTPException(422, str(exc)) from None
     except (DeliveryPaused, RedisError) as exc:
         raise HTTPException(503, "Run admission unavailable") from exc
     except JobConflict as exc:

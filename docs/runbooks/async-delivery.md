@@ -1,5 +1,7 @@
 # Operating asynchronous delivery
 
+See the delivery guarantees and trade-offs in [ADR 0018](../adr/0018-async-delivery.md).
+
 ## Starting a run
 
 Start PostgreSQL, Redis, RabbitMQ, the API, a Celery worker and Beat. Apply Alembic migrations and initialize the Postgres checkpointer with `uv run python scripts/setup_checkpointer.py` before admitting runs. Use your authenticated bearer token for the following requests.

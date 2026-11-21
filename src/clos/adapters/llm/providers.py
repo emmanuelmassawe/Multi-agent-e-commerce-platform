@@ -1,5 +1,6 @@
 """Provider call adapter, fallback wrapper, and deterministic fake LLM."""
 
+import json
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
@@ -67,6 +68,8 @@ class FakeLLM:
             ]
             unique_routes = list(dict.fromkeys(routes)) or ["support"]
             result = ",".join(unique_routes)
+        elif request.task == "respond":
+            result = json.dumps({"answer": "Synthetic run completed."})
         else:
             result = f"{request.task}: {request.prompt.strip()}"
         return LLMResponse(

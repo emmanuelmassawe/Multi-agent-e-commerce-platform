@@ -12,14 +12,15 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from clos.adapters.db.models import AgentRun, AsyncJob, AuditLog, RunEvent, utc_now
 from clos.adapters.db.session import tenant_session
 from clos.adapters.delivery_control import check_active
+from clos.application.guardrails import inspect_text
 from clos.application.delivery import JobConflict, fingerprint
 from clos.domain.ids import new_uuid7
 
 
 async def enqueue(
-    db: AsyncSession, tenant: UUID, kind: str, key: str, payload: dict[str, Any]
+    db: AsyncSession, tenant: UUID, kind: str, key: str, payload: dict[str, Any], *, input_digest: str | None = None
 ) -> tuple[AsyncJob, bool]:
-    digest = fingerprint(payload)
+    digest = input_digest or fingerprint(payload)
     key_hash = fingerprint(key)
     uid = new_uuid7()
     await db.execute(
@@ -70,7 +71,10 @@ async def append_event(
 
 
 async def submit_run(db: AsyncSession, tenant: UUID, key: str, message: str, actor: UUID) -> UUID:
-    job, created = await enqueue(db, tenant, "run", key, {"message": message, "actor": str(actor)})
+    actor_id = str(actor)
+    digest = fingerprint({"message": message, "actor": actor_id})
+    safe_message = inspect_text(message)
+    job, created = await enqueue(db, tenant, "run", key, {"message": safe_message, "actor": actor_id},input_digest=digest)
     if created:
         db.add(
             AgentRun(

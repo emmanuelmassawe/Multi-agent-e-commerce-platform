@@ -1,21 +1,32 @@
 """Customer support drafting with mandatory tenant and customer scoped retrieval."""
 
+from clos.adapters.security.guardrails import LocalGuardrails
+from clos.application.guardrails import GuardrailsPort, PolicyViolation, REFERRAL
 from clos.agents.common import AgentContext, RetrievedDocument, SupportRetrievalPort
 
 
 class SupportAgent:
-    def __init__(self, retrieval: SupportRetrievalPort) -> None:
+    def __init__(self, retrieval: SupportRetrievalPort, guardrails: GuardrailsPort | None = None) -> None:
         self.retrieval = retrieval
+        self.guardrails = guardrails or LocalGuardrails()
 
     async def answer_customer(self, query: str, context: AgentContext) -> dict[str, object]:
         if context.customer_id is None:
             raise ValueError("Customer-scoped support requires a customer ID")
+        try:
+            query = self.guardrails.request(query)
+        except PolicyViolation:
+            return {"answer":REFERRAL, "evidence":[], "sent":False}
         docs = await self.retrieval.search(context.tenant_id, context.customer_id, query, limit=5)
-        snippets = [
-            {"document_id": str(doc.document_id), "source": doc.source, "text": doc.text}
-            for doc in docs
-        ]
-        return {"answer": self._draft(query, docs), "evidence": snippets, "sent": False}
+        safe_docs = []
+        for doc in docs:
+            try:
+                safe_docs.append(RetrievedDocument(doc.document_id, self.guardrails.evidence(doc.text),
+                                                   self.guardrails.evidence(doc.source)))
+            except PolicyViolation:
+                continue
+        snippets = [{"document_id":str(doc.document_id),"source":doc.source,"text":doc.text} for doc in safe_docs]
+        return {"answer": self._draft(query, safe_docs), "evidence": snippets, "sent": False}
 
     def generate_report(
         self, *, daily_sales: str, shipments: str, inventory: str

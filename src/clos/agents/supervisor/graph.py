@@ -1,6 +1,7 @@
 """Resumable LangGraph supervisor with tenant/run-scoped checkpoints."""
 
 import asyncio
+import json
 import operator
 import time
 from pathlib import Path
@@ -11,12 +12,13 @@ from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send
 
+from clos.adapters.security.guardrails import LocalGuardrails
+from clos.application.guardrails import REFERRAL, GuardrailsPort, PolicyViolation
 from clos.agents.budgets import BudgetLimits
 from clos.agents.common import AgentContext, AgentRunner
 from clos.application.delivery import emit
 from clos.application.llm import LLMPort, LLMRequest
 
-AGENTS = frozenset({"inventory", "pricing", "logistics", "support"})
 
 
 class AgentResult(TypedDict):
@@ -42,6 +44,7 @@ class SupervisorState(TypedDict):
     agents: NotRequired[list[str]]
     agent_results: Annotated[list[AgentResult], operator.add]
     response: NotRequired[str]
+    policy_reason: NotRequired[str]
     status: NotRequired[str]
     steps: Annotated[int, operator.add]
     tokens: Annotated[int, operator.add]
@@ -75,7 +78,7 @@ def checkpoint_config(tenant_id: UUID, run_id: UUID) -> dict[str, dict[str, str]
 
 
 def load_prompt(name: str) -> str:
-    if name not in {"classify_v1.md", "aggregate_v1.md"}:
+    if name not in {"classify_v1.md", "aggregate_v2.md"}:
         raise ValueError("Unknown versioned prompt")
     prompt_path = Path.cwd() / "prompts" / "supervisor" / name
     return prompt_path.read_text(encoding="utf-8")
@@ -85,11 +88,13 @@ def build_supervisor_graph(
     llm: LLMPort,
     *,
     limits: BudgetLimits | None = None,
+    guardrails: GuardrailsPort | None = None,
     checkpointer: BaseCheckpointSaver[Any] | None = None,
     interrupt_after: list[str] | None = None,
     agent_runners: dict[str, AgentRunner] | None = None,
 ) -> Any:
     """Create a supervisor graph; independently routed agents fan out in parallel."""
+    policy = guardrails or LocalGuardrails()
     budget = limits or BudgetLimits()
     builder = StateGraph(SupervisorState)
 
@@ -104,7 +109,11 @@ def build_supervisor_graph(
                 "started_at": started_at,
                 "steps": 1,
             }
-        prompt = f"{load_prompt('classify_v1.md')}\n\nUser request:\n{state['message']}"
+        try:
+            message = policy.request(state["message"])
+        except PolicyViolation as exc:
+            return {"status":"failed","policy_reason":str(exc),"response":REFERRAL,"message":"","steps":1}
+        prompt = f"{load_prompt('classify_v1.md')}\n\nUser request:\n{json.dumps(message, ensure_ascii=False)}"
         input_estimate = max(1, len(prompt.split()))
         output_limit = budget.max_tokens - input_estimate
         if output_limit < 1:
@@ -131,10 +140,6 @@ def build_supervisor_graph(
             input_tokens=response.input_tokens,
             output_tokens=response.output_tokens,
         )
-        routes = [route.strip() for route in response.text.split(",") if route.strip()]
-        selected = list(dict.fromkeys(route for route in routes if route in AGENTS))
-        if not selected:
-            selected = ["support"]
         used_steps = state.get("steps", 0) + 1
         used_tokens = state.get("tokens", 0) + response.input_tokens + response.output_tokens
         usage_record = _usage_record(
@@ -147,6 +152,11 @@ def build_supervisor_graph(
                 usage_records=[usage_record],
             )
             return stopped
+        try:
+            selected = policy.routes(response.text)
+        except PolicyViolation as exc:
+            return {"status":"failed","policy_reason":str(exc),"response":REFERRAL,"steps":1,
+                    "message":message,"tokens":response.input_tokens+response.output_tokens,"usage_records":[usage_record]}
         if used_steps + len(selected) + 1 > budget.max_steps:
             stopped = _budget_stop("step", started_at)
             stopped.update(
@@ -155,7 +165,8 @@ def build_supervisor_graph(
             )
             return stopped
         return {
-            "intent": state["message"],
+            "intent": message,
+            "message": message,
             "agents": selected,
             "started_at": started_at,
             "steps": 1,
@@ -165,7 +176,7 @@ def build_supervisor_graph(
         }
 
     def route(state: SupervisorState) -> str | list[Send]:
-        if state.get("status") == "budget_exceeded":
+        if state.get("status") in {"budget_exceeded", "failed"}:
             return "stop"
         return [
             Send(
@@ -191,9 +202,13 @@ def build_supervisor_graph(
         await emit("node_started", node="dispatch", agent=state["agent"])
         agent = state["agent"]
         runner = (agent_runners or {}).get(agent)
+        try:
+            message = policy.request(state["message"])
+        except PolicyViolation:
+            return {"agent_results":[{"agent":agent,"summary":REFERRAL}],"steps":1}
         if runner is not None:
             summary = await runner.run(
-                state["message"],
+                message,
                 AgentContext(
                     tenant_id=UUID(state["tenant_id"]),
                     run_id=UUID(state["run_id"]),
@@ -202,6 +217,10 @@ def build_supervisor_graph(
             )
         else:
             summary = f"Request routed to {agent} agent; no integration runner was configured."
+        try:
+            summary = policy.evidence(summary)
+        except PolicyViolation:
+            summary = REFERRAL
         return {
             "agent_results": [{"agent": agent, "summary": summary}],
             "steps": 1,
@@ -214,11 +233,16 @@ def build_supervisor_graph(
         remaining = budget.max_tokens - state.get("tokens", 0)
         if elapsed >= budget.max_wall_seconds:
             return _budget_stop("wall-clock", started_at)
-        prompt = (
-            f"{load_prompt('aggregate_v1.md')}\n\n"
-            f"User request:\n{state['message']}\n\n"
-            f"Agent results:\n{state.get('agent_results', [])}"
-        )
+        try:
+            message = policy.request(state["message"])
+            evidence = [
+                {"agent":policy.evidence(row["agent"]), "summary":policy.evidence(row["summary"])}
+                for row in state.get("agent_results", [])
+            ]
+        except PolicyViolation as exc:
+            return {"status":"failed","policy_reason":str(exc),"response":REFERRAL,"steps":1}
+        data = json.dumps({"request":message,"evidence":evidence},ensure_ascii=False)
+        prompt = f"{load_prompt('aggregate_v2.md')}\n\n{data}"
         input_estimate = max(1, len(prompt.split()))
         output_limit = remaining - input_estimate
         if output_limit < 1:
@@ -263,9 +287,13 @@ def build_supervisor_graph(
             return stopped
         if elapsed >= budget.max_wall_seconds:
             return _budget_stop("wall-clock", started_at)
+        outcome: dict[str, object] = {"status":"completed"}
+        try:
+            outcome["response"] = policy.answer(response.text)
+        except PolicyViolation as exc:
+            outcome = {"status":"failed", "response":REFERRAL, "policy_reason":str(exc)}
         return {
-            "response": response.text,
-            "status": "completed",
+            **outcome,
             "steps": 1,
             "tokens": actual_tokens,
             "usage_records": [

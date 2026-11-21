@@ -3,11 +3,20 @@ info:
   title: CLOS API
   version: 0.1.0
   description: Initial contract scaffold. Expand and review each operation before implementation.
+tags:
+  - name: Approvals
+  - name: Authentication
+  - name: Delivery
+  - name: Health
+  - name: Memory
+  - name: Runs
 servers:
   - url: /v1
 paths:
   /runs:
     post:
+      tags: [Runs]
+      description: Commit a new run and return its receipt. Retrying the same input and key returns its original identifier.
       operationId: createRun
       summary: Queue a tenant-scoped supervisor run
       security: [{ bearerAuth: [] }]
@@ -33,10 +42,15 @@ paths:
           content:
             application/json:
               schema: { type: object, required: [run_id], properties: { run_id: { type: string, format: uuid } } }
+        '422':
+          description: Invalid input or message rejected by the run content policy
+          content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
         '409': { $ref: '#/components/responses/Conflict' }
         '429': { $ref: '#/components/responses/Throttled' }
   /runs/{run_id}:
     get:
+      tags: [Runs]
+      description: Read the current supervisor state and its response when available.
       operationId: getRun
       summary: Get run status and final response
       security: [{ bearerAuth: [] }]
@@ -51,6 +65,8 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
   /runs/{run_id}/events:
     get:
+      tags: [Runs]
+      description: Follow the run journal in order. Send Last-Event-ID to reconnect after an observed event.
       operationId: streamRunEvents
       summary: Follow persisted run events until a terminal event
       security: [{ bearerAuth: [] }]
@@ -64,6 +80,8 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
   /dead-letters:
     get:
+      tags: [Delivery]
+      description: Tenant owners can page through exhausted jobs and inspect the error category and attempt count.
       operationId: listDeadLetters
       summary: List exhausted jobs for the authenticated tenant
       security: [{ bearerAuth: [] }]
@@ -92,6 +110,8 @@ paths:
                         error_code: { type: [string, 'null'] }
   /dead-letters/{job_id}/replays:
     post:
+      tags: [Delivery]
+      description: Record the owner decision and make the same job eligible for delivery again.
       operationId: replayDeadLetter
       summary: Requeue an exhausted job
       security: [{ bearerAuth: [] }]
@@ -103,6 +123,8 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
   /webhooks/{tenant_id}/{source}:
     post:
+      tags: [Delivery]
+      description: Verify raw request bytes using the configured tenant credential before queuing the minimized event.
       operationId: receiveIntegrationWebhook
       summary: Accept a signed Shopify orders/create or carrier tracking event
       parameters:
@@ -124,6 +146,8 @@ paths:
         '429': { $ref: '#/components/responses/Throttled' }
   /memory/documents:
     post:
+      tags: [Memory]
+      description: Store the source document and queue tenant-scoped indexing in one transaction.
       operationId: ingestMemoryDocument
       summary: Queue a plain text document for indexing
       security: [{ bearerAuth: [] }]
@@ -144,6 +168,8 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
   /memory/jobs/{run_id}:
     get:
+      tags: [Memory]
+      description: Use the receipt from a memory operation to check its processing state.
       operationId: getMemoryJob
       summary: Check a memory operation for this tenant
       security: [{ bearerAuth: [] }]
@@ -156,6 +182,8 @@ paths:
     parameters:
       - { name: customer_id, in: path, required: true, schema: { type: string, format: uuid } }
     get:
+      tags: [Memory]
+      description: Read the documents and conversation messages available for this customer under the authenticated tenant.
       operationId: exportCustomerMemory
       summary: Export customer documents and message history
       security: [{ bearerAuth: [] }]
@@ -172,6 +200,8 @@ paths:
                   messages: { type: array, items: { type: object } }
         '404': { $ref: '#/components/responses/NotFound' }
     delete:
+      tags: [Memory]
+      description: Use the returned receipt to track erasure of the customer memory.
       operationId: eraseCustomerMemory
       summary: Queue removal of customer memory from all memory stores
       security: [{ bearerAuth: [] }]
@@ -181,6 +211,8 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
   /customers/{customer_id}/memory/messages:
     post:
+      tags: [Memory]
+      description: Append a message using an idempotency key so that a retry can reuse its receipt.
       operationId: appendMemoryMessage
       summary: Record a message in the customer support conversation
       parameters:
@@ -206,6 +238,8 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
   /customers/{customer_id}/memory/search:
     post:
+      tags: [Memory]
+      description: Search the customer's permitted documents and shared tenant evidence.
       operationId: searchCustomerMemory
       summary: Retrieve scoped passages for a support answer
       security: [{ bearerAuth: [] }]
@@ -228,6 +262,7 @@ paths:
               schema: { type: object, required: [answer, evidence, sent] }
   /auth/token:
     post:
+      tags: [Authentication]
       operationId: createAccessTokens
       summary: Authenticate a user and issue access and refresh tokens
       description: tenant_slug is a login selector only; the authenticated tenant scope is taken from the issued token.
@@ -251,6 +286,8 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
   /auth/refresh:
     post:
+      tags: [Authentication]
+      description: Present a valid refresh token to rotate credentials for its user and tenant.
       operationId: refreshAccessTokens
       summary: Rotate a refresh token and issue a new token pair
       requestBody:
@@ -271,6 +308,8 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
   /auth/me:
     get:
+      tags: [Authentication]
+      description: Read the tenant, user and role associated with the bearer credential.
       operationId: getCurrentUser
       summary: Return the authenticated user's tenant-scoped profile
       security: [{ bearerAuth: [] }]
@@ -283,6 +322,8 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
   /integration-api-keys:
     post:
+      tags: [Authentication]
+      description: Create a credential with explicit integration permissions in the caller's tenant.
       operationId: createIntegrationApiKey
       summary: Create a tenant-scoped API key; the secret is returned once
       security: [{ bearerAuth: [] }]
@@ -311,6 +352,8 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
   /integration-api-keys/{key_id}:
     delete:
+      tags: [Authentication]
+      description: Disable future use of the specified integration credential.
       operationId: revokeIntegrationApiKey
       summary: Revoke an integration API key in the caller's tenant
       security: [{ bearerAuth: [] }]
@@ -327,6 +370,8 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
   /approvals:
     get:
+      tags: [Approvals]
+      description: Read the approval inbox using tenant scope, a status filter and a pagination cursor.
       operationId: listApprovalRequests
       summary: List approval requests in the authenticated tenant
       security: [{ bearerAuth: [] }]
@@ -350,6 +395,8 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
   /approvals/{approval_id}/approve:
     post:
+      tags: [Approvals]
+      description: Authorize the recorded input for a pending approval and resume the associated run.
       operationId: approveRequest
       summary: Approve a pending high-risk agent action
       security: [{ bearerAuth: [] }]
@@ -368,6 +415,8 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
   /approvals/{approval_id}/reject:
     post:
+      tags: [Approvals]
+      description: Record a rejection and resume the paused graph with that decision.
       operationId: rejectRequest
       summary: Reject a pending high-risk agent action
       security: [{ bearerAuth: [] }]
@@ -386,6 +435,8 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
   /approvals/{approval_id}:
     patch:
+      tags: [Approvals]
+      description: Record the edited input with the decision before resuming the paused graph.
       operationId: modifyAndApproveRequest
       summary: Modify the proposed tool input and approve the updated action
       security: [{ bearerAuth: [] }]
@@ -413,6 +464,8 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
   /health/live:
     get:
+      tags: [Health]
+      description: Return a process liveness signal for service supervision.
       operationId: getLiveness
       summary: Check whether the API process is responding
       responses:
@@ -427,6 +480,8 @@ paths:
                   status: { type: string, const: live }
   /health/ready:
     get:
+      tags: [Health]
+      description: Probe the configured database connection before reporting readiness.
       operationId: getReadiness
       summary: Check whether the API can serve requests
       responses:

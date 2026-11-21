@@ -71,6 +71,7 @@ async def execute_supervisor_run(
             "agents": result.get("agents", []),
             "response": result.get("response", ""),
             "pending_approval": interrupt_payload,
+            "policy_reason": result.get("policy_reason"),
             "budget": {
                 "tokens": result.get("tokens", 0),
                 "steps": result.get("steps", 0),

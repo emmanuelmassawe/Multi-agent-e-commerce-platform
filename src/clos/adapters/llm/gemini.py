@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from google import genai
 from google.genai import types
 
+from clos.application.guardrails import minimize
 from clos.application.llm import LLMPort, LLMRequest, LLMResponse
 
 
@@ -14,20 +15,7 @@ class GeminiProviderUnavailable(RuntimeError):
 
 def minimize_prompt(prompt: str) -> str:
     """Remove common direct identifiers and credential-shaped strings before provider calls."""
-    import re
-
-    redactions = (
-        (re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b", re.IGNORECASE), "[EMAIL]"),
-        (re.compile(r"(?<!\w)(?:\+?\d[\d .()/-]{7,}\d)(?!\w)"), "[PHONE_OR_NUMBER]"),
-        (
-            re.compile(r"(?i)\b(?:api[_ -]?key|token|password|secret)\s*[:=]\s*\S+"),
-            "[CREDENTIAL]",
-        ),
-    )
-    minimized = prompt
-    for pattern, replacement in redactions:
-        minimized = pattern.sub(replacement, minimized)
-    return minimized
+    return minimize(prompt)
 
 
 @dataclass(slots=True)
@@ -42,6 +30,7 @@ class GeminiAPIAdapter:
             config=types.GenerateContentConfig(
                 max_output_tokens=request.max_output_tokens,
                 temperature=0,
+                response_mime_type="application/json" if request.task == "respond" else "text/plain",
             ),
         )
         usage = response.usage_metadata
