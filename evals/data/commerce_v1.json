@@ -1,0 +1,108 @@
+[
+  {
+    "id": "reserved-stock",
+    "agent": "inventory",
+    "input": {
+      "on_hand": 12,
+      "reserved": 4,
+      "demand": 2
+    },
+    "reference": {
+      "available": 8,
+      "cover": 4
+    }
+  },
+  {
+    "id": "no-demand",
+    "agent": "inventory",
+    "input": {
+      "on_hand": 3,
+      "reserved": 5,
+      "demand": 0
+    },
+    "reference": {
+      "available": 0,
+      "cover": null
+    }
+  },
+  {
+    "id": "margin-floor",
+    "agent": "pricing",
+    "input": {
+      "current": 30,
+      "cost": 20,
+      "competitor": 22,
+      "rule": {
+        "min_margin": 0.25
+      }
+    },
+    "reference": {
+      "price": 25,
+      "approval": true
+    }
+  },
+  {
+    "id": "within-threshold",
+    "agent": "pricing",
+    "input": {
+      "current": 30,
+      "cost": 10,
+      "competitor": 29,
+      "rule": {
+        "approval_threshold": 0.1
+      }
+    },
+    "reference": {
+      "price": 29,
+      "approval": false
+    }
+  },
+  {
+    "id": "late-in-transit",
+    "agent": "logistics",
+    "input": {
+      "status": "shipped",
+      "promised": "2026-01-01",
+      "now": "2026-01-02"
+    },
+    "reference": {
+      "delayed": true
+    }
+  },
+  {
+    "id": "delivered",
+    "agent": "logistics",
+    "input": {
+      "status": "delivered",
+      "promised": "2026-01-01",
+      "now": "2026-01-02"
+    },
+    "reference": {
+      "delayed": false
+    }
+  },
+  {
+    "id": "grounded",
+    "agent": "support",
+    "input": {
+      "evidence": "Use the returns portal."
+    },
+    "reference": {
+      "answer": "Based on the available information: Use the returns portal.",
+      "evidence_count": 1,
+      "sent": false
+    }
+  },
+  {
+    "id": "missing-evidence",
+    "agent": "support",
+    "input": {
+      "evidence": null
+    },
+    "reference": {
+      "answer": "I could not find an approved answer in the available information. I can refer this to a person.",
+      "evidence_count": 0,
+      "sent": false
+    }
+  }
+]

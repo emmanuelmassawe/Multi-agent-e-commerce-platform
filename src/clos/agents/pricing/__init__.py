@@ -5,6 +5,7 @@ from uuid import UUID
 
 from clos.agents.common import AgentContext, CompetitorPrice, PriceRule, PricingPort
 from clos.domain.identity import RiskLevel
+from clos.runtime_metrics import prices
 
 
 @dataclass(frozen=True, slots=True)
@@ -32,6 +33,7 @@ class PricingAgent:
         competitors: list[CompetitorPrice],
         rule: PriceRule,
         stockout_risk: bool = False,
+        context: AgentContext | None = None,
     ) -> PriceRecommendation:
         if current_price <= 0 or cost < 0:
             raise ValueError("Price must be positive and cost cannot be negative")
@@ -44,6 +46,8 @@ class PricingAgent:
         floor = max(rule.floor or 0, cost * (1 + (rule.min_margin or 0)))
         ceiling = rule.ceiling
         if ceiling is not None and ceiling < floor:
+            if context:
+                prices.labels(str(context.tenant_id), "true").inc()
             return PriceRecommendation(
                 None,
                 "Configured ceiling is below the cost and margin floor",
@@ -58,6 +62,8 @@ class PricingAgent:
         rationale = "Competitor reference constrained by configured price rules"
         if stockout_risk:
             rationale += "; stockout risk considered using the configured stockout markup"
+        if context:
+            prices.labels(str(context.tenant_id), str(approval).lower()).inc()
         return PriceRecommendation(target, rationale, approval, stockout_risk)
 
     def apply_price_change(self, recommendation: PriceRecommendation) -> dict[str, object]:

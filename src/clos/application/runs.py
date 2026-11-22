@@ -80,6 +80,7 @@ async def execute_supervisor_run(
             "pending_approval": interrupt_payload,
             "policy_reason": result.get("policy_reason"),
             "budget": {
+                "reason": result.get("budget_reason"),
                 "tokens": result.get("tokens", 0),
                 "steps": result.get("steps", 0),
                 "tool_calls": result.get("tool_calls", 0),

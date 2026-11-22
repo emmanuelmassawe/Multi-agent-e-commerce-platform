@@ -5,6 +5,7 @@ from uuid import UUID
 
 from clos.agents.common import AgentContext, LogisticsPort, RouteOption, Shipment
 from clos.domain.identity import RiskLevel
+from clos.runtime_metrics import delays
 
 
 @dataclass(frozen=True, slots=True)
@@ -20,13 +21,20 @@ class LogisticsAgent:
     async def track_shipment(self, shipment_id: UUID, context: AgentContext) -> Shipment:
         return await self.port.track(context.tenant_id, shipment_id)
 
-    def detect_delay(self, shipment: Shipment, *, now: str | None = None) -> DelayAssessment:
+    def detect_delay(
+        self, shipment: Shipment, *, now: str | None = None, context: AgentContext | None = None
+    ) -> DelayAssessment:
         if shipment.promised_at is None or now is None:
+            if context:
+                delays.labels(str(context.tenant_id), "unknown").inc()
             return DelayAssessment(
                 None, "Promised delivery time or comparison time was not supplied"
             )
+        delayed = now > shipment.promised_at and shipment.status.lower() != "delivered"
+        if context:
+            delays.labels(str(context.tenant_id), "delayed" if delayed else "on_time").inc()
         return DelayAssessment(
-            now > shipment.promised_at and shipment.status.lower() != "delivered",
+            delayed,
             "Compared supplied timestamps and delivery status",
         )
 

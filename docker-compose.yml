@@ -1,7 +1,18 @@
+x-tracing: &tracing
+  LANGFUSE_BASE_URL: http://langfuse:3000
+  LANGFUSE_PUBLIC_KEY:
+  LANGFUSE_SECRET_KEY:
+  CLOS_METRICS_ROOT: /run/clos-metrics
+  METRICS_TOKEN_FILE: /run/clos-metrics/scrape-token
+
 services:
   api:
     build: .
+    volumes: ["runtime_metrics:/run/clos-metrics"]
     environment:
+      <<: *tracing
+      PROMETHEUS_MULTIPROC_DIR: /run/clos-metrics/api
+      OTEL_SERVICE_NAME: clos-api
       INTEGRATIONS:
       USER_REQUESTS_PER_MINUTE:
       TENANT_REQUESTS_PER_MINUTE:
@@ -13,6 +24,7 @@ services:
       AUTH_JWT_SECRET: local-only-development-secret-change-me-000000000000
     ports: ["8000:8000"]
     depends_on:
+      metrics-init: { condition: service_healthy }
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
     healthcheck:
@@ -22,7 +34,11 @@ services:
       retries: 5
   worker:
     build: .
+    volumes: ["runtime_metrics:/run/clos-metrics"]
     environment:
+      <<: *tracing
+      PROMETHEUS_MULTIPROC_DIR: /run/clos-metrics/worker
+      OTEL_SERVICE_NAME: clos-worker
       INTEGRATIONS:
       USER_REQUESTS_PER_MINUTE:
       TENANT_REQUESTS_PER_MINUTE:
@@ -38,6 +54,7 @@ services:
       GEMINI_FALLBACK_MODEL: ${GEMINI_FALLBACK_MODEL:-gemini-3.6-flash}
     command: ["python", "-m", "clos.apps.worker.main"]
     depends_on:
+      metrics-init: { condition: service_healthy }
       postgres: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }
   beat:
@@ -79,8 +96,16 @@ services:
     healthcheck: { test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"], interval: 10s, timeout: 5s, retries: 10 }
   langfuse:
     image: docker.langfuse.com/langfuse/langfuse:4
-    environment:
-      DATABASE_URL: postgresql://clos:clos@postgres:5432/clos
+    environment: &langfuse-env
+      DATABASE_URL: postgresql://clos:local-only-change-me@langfuse-db:5432/langfuse
+      CLICKHOUSE_CLUSTER_ENABLED: "false"
+      TELEMETRY_ENABLED: "false"
+      LANGFUSE_INIT_ORG_ID: clos-local
+      LANGFUSE_INIT_PROJECT_ID: clos-observability
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+      LANGFUSE_INIT_USER_EMAIL:
+      LANGFUSE_INIT_USER_PASSWORD:
       NEXTAUTH_SECRET: local-only-change-me
       SALT: local-only-change-me
       NEXTAUTH_URL: http://localhost:3000
@@ -100,17 +125,25 @@ services:
       LANGFUSE_S3_MEDIA_UPLOAD_ACCESS_KEY_ID: minio
       LANGFUSE_S3_MEDIA_UPLOAD_SECRET_ACCESS_KEY: miniosecret
       LANGFUSE_S3_MEDIA_UPLOAD_FORCE_PATH_STYLE: "true"
-    ports: ["3000:3000"]
-    depends_on:
-      postgres: { condition: service_healthy }
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: &langfuse-deps
+      langfuse-db: { condition: service_healthy }
       clickhouse: { condition: service_healthy }
       redis: { condition: service_healthy }
       minio: { condition: service_healthy }
-      minio-init: { condition: service_completed_successfully }
+  langfuse-worker:
+    image: docker.langfuse.com/langfuse/langfuse-worker:4
+    environment: *langfuse-env
+    depends_on: *langfuse-deps
+  langfuse-db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_DB: langfuse, POSTGRES_USER: clos, POSTGRES_PASSWORD: local-only-change-me }
+    volumes: ["langfuse_db:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "clos", "-d", "langfuse"], interval: 5s, timeout: 3s, retries: 15 }
   clickhouse:
-    image: clickhouse/clickhouse-server:24.12
+    image: clickhouse/clickhouse-server:26.3.62.3
     environment: { CLICKHOUSE_DB: default, CLICKHOUSE_USER: clos, CLICKHOUSE_PASSWORD: clos, CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1 }
-    ports: ["8123:8123"]
+    ports: ["127.0.0.1:8123:8123"]
     volumes: ["clickhouse_data:/var/lib/clickhouse"]
     healthcheck:
       test: ["CMD", "clickhouse-client", "--user", "clos", "--password", "clos", "--query", "SELECT 1"]
@@ -118,28 +151,30 @@ services:
       timeout: 5s
       retries: 10
   minio:
-    image: quay.io/minio/minio:latest
-    command: ["server", "/data"]
+    image: cgr.dev/chainguard/minio@sha256:548147b5fc95a67e3e45285dff7e0e50326c3eb1977c6218039461771156c5e7
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ["mkdir -p /data/langfuse && exec minio server /data"]
     environment: { MINIO_ROOT_USER: minio, MINIO_ROOT_PASSWORD: miniosecret }
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
     volumes: ["minio_data:/data"]
-  minio-init:
-    image: quay.io/minio/mc:latest
-    depends_on:
-      minio: { condition: service_healthy }
-    entrypoint: ["/bin/sh", "-c"]
-    command: ["mc alias set local http://minio:9000 minio miniosecret && mc mb --ignore-existing local/langfuse"]
+    healthcheck: { test: ["CMD", "mc", "ready", "local"], interval: 5s, timeout: 5s, retries: 15 }
+  metrics-init:
+    image: postgres:16-alpine
+    entrypoint: ["/bin/sh", "-ec"]
+    command: ["mkdir -p /metrics/api /metrics/worker && chown 10001 /metrics/api /metrics/worker && { test -s /metrics/scrape-token || head -c 32 /dev/urandom | base64 > /metrics/scrape-token; } && exec sleep infinity"]
+    healthcheck: { test: ["CMD-SHELL", "test -s /metrics/scrape-token"], interval: 2s, timeout: 2s, retries: 10 }
+    volumes: ["runtime_metrics:/metrics"]
   prometheus:
     image: prom/prometheus:v2.55.1
-    ports: ["9090:9090"]
-    volumes: ["./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+    depends_on:
+      metrics-init: { condition: service_healthy }
+    volumes:
+      - ./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - runtime_metrics:/run/clos-metrics:ro
   grafana:
     image: grafana/grafana:11.3.0
-    ports: ["3001:3000"]
+    ports: ["127.0.0.1:3001:3000"]
     volumes:
       - grafana_data:/var/lib/grafana
       - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
@@ -150,4 +185,10 @@ volumes:
   grafana_data:
   clickhouse_data:
   minio_data:
+  langfuse_db:
+  runtime_metrics:
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: size=128m
 

@@ -1,0 +1,20 @@
+groups:
+  - name: clos-agent-runs
+    rules:
+      - alert: ClosBudgetExceeded
+        expr: sum by (tenant, budget) (increase(budget_exceeded_total[10m])) > 0
+        labels: { severity: warning }
+        annotations: { summary: "An agent run exhausted its budget" }
+      - alert: ClosRunErrors
+        expr: |
+          (sum by (tenant) (increase(agent_run_success_total{outcome="failed"}[10m]))
+           / sum by (tenant) (increase(agent_run_success_total[10m])) > 0.1)
+          and sum by (tenant) (increase(agent_run_success_total[10m])) >= 10
+        for: 2m
+        labels: { severity: warning }
+        annotations: { summary: "Run failures exceed the configured threshold" }
+      - alert: ClosStuckRun
+        expr: oldest_active_run_seconds > 900
+        for: 2m
+        labels: { severity: warning }
+        annotations: { summary: "A queued or running agent run is overdue" }

@@ -1,0 +1,179 @@
+{
+  "uid": "clos-agent-runs",
+  "title": "Agent runs and approvals",
+  "schemaVersion": 39,
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Run latency · p95 (seconds)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "clos-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le, tenant) (rate(agent_run_duration_seconds_bucket[15m])))"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Successful runs (%)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "clos-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * sum by (tenant) (rate(agent_run_success_total{outcome=\"completed\"}[15m])) / sum by (tenant) (rate(agent_run_success_total[15m]))"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Approved decisions (%)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "clos-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "100 * sum by (tenant) (rate(approval_outcome_total{outcome=\"approved\"}[15m])) / sum by (tenant) (rate(approval_outcome_total[15m]))"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Approval inbox",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "clos-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (tenant) (approvals_pending)"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Reported model cost (USD / hour)",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "clos-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (tenant,model) (increase(llm_cost_usd_total[1h]))"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Model calls without a reported cost",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "clos-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (tenant,model) (increase(llm_unpriced_calls_total[1h]))"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Durable queue depth",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "clos-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "delivery_jobs"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Tokens per minute",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "clos-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "60 * sum by (tenant,direction) (rate(llm_tokens_total[15m]))"
+        }
+      ]
+    }
+  ]
+}

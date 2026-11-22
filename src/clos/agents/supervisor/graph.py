@@ -18,6 +18,7 @@ from clos.agents.common import AgentContext, AgentRunner
 from clos.application.delivery import emit
 from clos.application.guardrails import REFERRAL, GuardrailsPort, PolicyViolation
 from clos.application.llm import LLMPort, LLMRequest
+from clos.telemetry import ObservedLLM, observation
 
 
 class AgentResult(TypedDict):
@@ -44,6 +45,7 @@ class SupervisorState(TypedDict):
     agent_results: Annotated[list[AgentResult], operator.add]
     response: NotRequired[str]
     policy_reason: NotRequired[str]
+    budget_reason: NotRequired[str]
     status: NotRequired[str]
     steps: Annotated[int, operator.add]
     tokens: Annotated[int, operator.add]
@@ -93,6 +95,7 @@ def build_supervisor_graph(
     agent_runners: dict[str, AgentRunner] | None = None,
 ) -> Any:
     """Create a supervisor graph; independently routed agents fan out in parallel."""
+    llm = ObservedLLM(llm)
     policy = guardrails or LocalGuardrails()
     budget = limits or BudgetLimits()
     builder = StateGraph(SupervisorState)
@@ -102,12 +105,7 @@ def build_supervisor_graph(
         started_at = state.get("started_at", time.time())
         elapsed = time.time() - started_at
         if elapsed >= budget.max_wall_seconds:
-            return {
-                "status": "budget_exceeded",
-                "response": "Run stopped: wall-clock budget exceeded.",
-                "started_at": started_at,
-                "steps": 1,
-            }
+            return _budget_stop("wall-clock", started_at)
         try:
             message = policy.request(state["message"])
         except PolicyViolation as exc:
@@ -212,6 +210,10 @@ def build_supervisor_graph(
         ]
 
     async def dispatch(state: DispatchState) -> dict[str, object]:
+        with observation("agent." + state["agent"], "agent"):
+            return await dispatch_agent(state)
+
+    async def dispatch_agent(state: DispatchState) -> dict[str, object]:
         await emit("node_started", node="dispatch", agent=state["agent"])
         agent = state["agent"]
         runner = (agent_runners or {}).get(agent)
@@ -340,6 +342,7 @@ def _budget_stop(
 ) -> dict[str, object]:
     return {
         "status": "budget_exceeded",
+        "budget_reason": reason,
         "response": f"Run stopped: {reason} budget exceeded.",
         "started_at": started_at,
         "steps": 1,

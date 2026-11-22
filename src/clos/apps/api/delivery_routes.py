@@ -40,6 +40,7 @@ from clos.apps.api.limits import enforce
 from clos.apps.api.memory_metrics import rejected_runs
 from clos.config import settings
 from clos.domain.identity import role_allows
+from clos.telemetry import run_observation
 
 router = APIRouter(prefix="/v1", tags=["delivery"])
 Key = Annotated[str, Header(alias="Idempotency-Key", min_length=1, max_length=200)]
@@ -85,6 +86,8 @@ async def create(
         raise HTTPException(503, "Run admission unavailable") from exc
     except JobConflict as exc:
         raise HTTPException(409, str(exc)) from exc
+    with run_observation(principal.tenant_id, uid, "run.accepted"):
+        pass
     response.headers["Location"] = f"/v1/runs/{uid}"
     return {"run_id": uid}
 

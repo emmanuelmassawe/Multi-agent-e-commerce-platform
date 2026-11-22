@@ -7,6 +7,7 @@ from uuid import uuid4
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, Response
+from opentelemetry.trace import SpanKind, StatusCode
 from redis.asyncio import Redis
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -23,6 +24,7 @@ from clos.apps.api.memory_metrics import router as metrics_router
 from clos.apps.api.memory_routes import router as memory_router
 from clos.config import settings
 from clos.logging import configure_logging
+from clos.telemetry import observation
 
 configure_logging(settings.log_level)
 
@@ -55,10 +57,17 @@ app.include_router(delivery_router)
 
 @app.middleware("http")
 async def response_headers(request: Request, call_next: RequestResponseEndpoint) -> Response:
-    request.state.trace_id = str(uuid4())
-    response = await call_next(request)
+    with observation("http.request", "span", kind=SpanKind.SERVER) as span:
+        request.state.trace_id = format(span.get_span_context().trace_id, "032x")
+        response = await call_next(request)
+        route = getattr(request.scope.get("route"), "path", None)
+        if route is not None:
+            span.update_name(f"{request.method} {route}")
+        span.set_attribute("http.response.status_code", response.status_code)
+        if response.status_code >= 500:
+            span.set_status(StatusCode.ERROR)
     response.headers.update(getattr(request.state, "rate_headers", {}))
-    response.headers["X-Request-ID"] = request.state.trace_id
+    response.headers["X-Request-ID"] = str(uuid4())
     response.headers["X-Trace-ID"] = request.state.trace_id
     return response
 

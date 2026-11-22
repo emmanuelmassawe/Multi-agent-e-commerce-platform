@@ -65,6 +65,11 @@ class Settings(BaseSettings):
                 )
         return bindings
 
+    langfuse_public_key: str | None = None
+    langfuse_secret_key: SecretStr | None = None
+    langfuse_base_url: str = "http://localhost:3000"
+    metrics_scrape_token: SecretStr | None = None
+    metrics_token_file: str | None = None
     auth_jwt_secret: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
     gemini_fallback_api_keys: SecretStr | None = None

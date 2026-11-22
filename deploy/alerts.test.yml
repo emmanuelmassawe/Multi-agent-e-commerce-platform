@@ -1,0 +1,32 @@
+rule_files: [alerts.yml]
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'oldest_active_run_seconds{tenant="test"}'
+        values: '0 910 970 1030'
+      - series: 'budget_exceeded_total{tenant="test",budget="step"}'
+        values: '0 0 1 1'
+      - series: 'agent_run_success_total{tenant="test",outcome="failed"}'
+        values: '0+2x10'
+      - series: 'agent_run_success_total{tenant="test",outcome="completed"}'
+        values: '0+4x10'
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ClosStuckRun
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: ClosStuckRun
+        exp_alerts:
+          - exp_labels: { tenant: test, severity: warning }
+            exp_annotations: { summary: "A queued or running agent run is overdue" }
+      - eval_time: 3m
+        alertname: ClosBudgetExceeded
+        exp_alerts:
+          - exp_labels: { tenant: test, budget: step, severity: warning }
+            exp_annotations: { summary: "An agent run exhausted its budget" }
+      - eval_time: 5m
+        alertname: ClosRunErrors
+        exp_alerts:
+          - exp_labels: { tenant: test, severity: warning }
+            exp_annotations: { summary: "Run failures exceed the configured threshold" }

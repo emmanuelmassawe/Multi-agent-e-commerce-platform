@@ -5,6 +5,7 @@ from uuid import UUID
 
 from clos.agents.common import AgentContext, InventoryPort
 from clos.domain.identity import RiskLevel
+from clos.runtime_metrics import forecasts, reorders
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,6 +43,9 @@ class InventoryAgent:
         for item in levels:
             available = max(0, item.on_hand - item.reserved)
             cover = available / item.average_daily_demand if item.average_daily_demand else None
+            forecasts.labels(
+                str(context.tenant_id), "estimated" if cover is not None else "unknown"
+            ).inc()
             result.append(StockForecast(product_id, available, cover, cover))
         return result
 
@@ -50,6 +54,7 @@ class InventoryAgent:
     ) -> dict[str, object]:
         if quantity <= 0:
             raise ValueError("Reorder quantity must be positive")
+        reorders.labels(str(context.tenant_id), "true").inc()
         return {
             "product_id": str(product_id),
             "quantity": quantity,
