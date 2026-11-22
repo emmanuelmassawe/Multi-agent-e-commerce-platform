@@ -1,0 +1,5183 @@
+{
+  "date_utc": "2026-11-22T08:41:25.686947+00:00",
+  "git_sha": "d5da7078138246b8b733478b7ae013de327dc639",
+  "working_tree_dirty": false,
+  "source_tree_sha256": "4651edd8d82053b958661f47d38aeb412cedbf16ac6a8d079fa1cdd18cef59a9",
+  "environment": {
+    "os": "Windows-11-10.0.22000-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 142 Stepping 9, GenuineIntel",
+    "python": "3.12.15",
+    "langgraph": "1.2.22",
+    "langgraph_checkpoint_postgres": "3.2.1",
+    "google_genai": "1.75.0",
+    "llm": "FakeLLM (synthetic; no provider call)"
+  },
+  "dataset_size": 5,
+  "runs": 500,
+  "repeats_per_case": 100,
+  "command": ".venv\\Scripts\\python.exe benchmarks/run_fake_supervisor.py",
+  "summary": {
+    "success_rate": 1.0,
+    "latency_ms_p50": 6.636300007812679,
+    "latency_ms_p95": 10.69549995008856,
+    "latency_ms_p99": 14.283399912528694,
+    "mean_tokens_per_run": 156.8,
+    "mean_tool_calls_per_run": 0
+  },
+  "by_route_case": {
+    "Check stock at my warehouse": {
+      "agents": [
+        "inventory"
+      ],
+      "runs": 100,
+      "success_rate": 1.0,
+      "latency_ms_p50": 6.514100008644164,
+      "latency_ms_p95": 9.702700073830783,
+      "mean_tool_calls": 0
+    },
+    "Compare our price with competitors": {
+      "agents": [
+        "pricing"
+      ],
+      "runs": 100,
+      "success_rate": 1.0,
+      "latency_ms_p50": 7.3355999775230885,
+      "latency_ms_p95": 11.242200038395822,
+      "mean_tool_calls": 0
+    },
+    "Track my shipment delivery": {
+      "agents": [
+        "logistics"
+      ],
+      "runs": 100,
+      "success_rate": 1.0,
+      "latency_ms_p50": 7.338900002650917,
+      "latency_ms_p95": 10.3815000038594,
+      "mean_tool_calls": 0
+    },
+    "Customer support for my order": {
+      "agents": [
+        "support"
+      ],
+      "runs": 100,
+      "success_rate": 1.0,
+      "latency_ms_p50": 5.607299972325563,
+      "latency_ms_p95": 11.416499968618155,
+      "mean_tool_calls": 0
+    },
+    "Check stock and price": {
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "runs": 100,
+      "success_rate": 1.0,
+      "latency_ms_p50": 4.4905999675393105,
+      "latency_ms_p95": 9.411299950443208,
+      "mean_tool_calls": 0
+    }
+  },
+  "observations": [
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 11802.598199923523,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 5.295700044371188,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 8.599499939009547,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.257200031541288,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 8.999599958769977,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.14569999743253,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 7.804300053976476,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.307000061497092,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.614200072363019,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 9.012699942104518,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 7.914399961009622,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 9.620299912057817,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 9.743900038301945,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 7.482400047592819,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 11.258500046096742,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.6645999904721975,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 9.079799987375736,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.571999983862042,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 8.408800000324845,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.409300025552511,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.333299912512302,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 8.43009992968291,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.625899928621948,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 8.901700028218329,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.539999973028898,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.6368000116199255,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.431700079701841,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 4.2498999973759055,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 8.579800021834671,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.015899940393865,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 7.928499951958656,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.963499938137829,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.773100001737475,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 9.579199948348105,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.6188001073896885,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 7.446200004778802,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 4.381699953228235,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 5.043999990448356,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 4.7079999931156635,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 4.276899970136583,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 4.142399993725121,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 8.317400002852082,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 5.310300039127469,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 4.977799952030182,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 4.904600093141198,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 4.070200026035309,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 4.194999928586185,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 7.863400038331747,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 4.520999966189265,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 4.733299952931702,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 8.781499927863479,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 5.930599989369512,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 9.805700043216348,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 4.282400012016296,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.0665999772027135,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 7.060400093905628,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 7.056700065732002,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.808899925090373,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 5.6804000632837415,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 5.585900042206049,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.370399962179363,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 5.526800057850778,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 4.181499942205846,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 5.169800017029047,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.085700006224215,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.7035999381914735,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 9.702700073830783,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 5.815999931655824,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 8.744899998418987,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.514100008644164,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 10.722800041548908,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.377100013196468,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 8.700599893927574,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 4.912300035357475,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.952299969270825,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 8.420300087891519,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 5.9102000668644905,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 5.619300063699484,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.706799962557852,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 9.26030008122325,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.3680000603199005,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 5.4530000779777765,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 8.058800012804568,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 8.092900039628148,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 9.020199999213219,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.505999946966767,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 8.375599980354309,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.509299972094595,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 8.780200034379959,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 4.7701000003144145,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 4.1742000030353665,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.566700059920549,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 4.801100003533065,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.005699979141355,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 8.198800031095743,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 6.052899989299476,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 4.998499993234873,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 5.7975000236183405,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 4.956199903972447,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock at my warehouse",
+      "agents": [
+        "inventory"
+      ],
+      "latency_ms": 4.188999999314547,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 9.883100050501525,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 6.736899958923459,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 10.477200034074485,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.537199999205768,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 9.450100013054907,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 6.287000025622547,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.087799953296781,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 4.656000062823296,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.16499995905906,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.87780003156513,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.035100017674267,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 8.07620002888143,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 4.121599951758981,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 6.113699986599386,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 8.322199922986329,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 6.791799911297858,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 5.895000067539513,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 5.460400017909706,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.917399983853102,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.402500021271408,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 5.0845000660046935,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 6.283299997448921,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 6.626299931667745,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 10.019100038334727,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 8.061699918471277,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.4998000636696815,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 5.230200011283159,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 4.508099984377623,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.730800076387823,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 5.174300051294267,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 4.2140999576076865,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.805899949744344,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 4.787400015629828,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 4.157100105658174,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.213800097815692,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 6.3035000348463655,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 5.612800014205277,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.490499992854893,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 4.078699974343181,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 3.9540999568998814,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.810399984009564,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 5.25970000308007,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 6.349400035105646,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 6.932900054380298,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 6.114399991929531,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 9.455900057218969,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 5.131100071594119,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 6.364599918015301,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 4.981399979442358,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 4.043499939143658,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 5.019100033678114,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.297799922525883,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 6.130699999630451,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 8.915600017644465,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 6.974900024943054,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 14.283399912528694,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 9.35339997522533,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 6.586200091987848,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 41.938900016248226,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 10.719000012613833,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 9.140499983914196,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 6.820000009611249,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 10.225000092759728,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 6.695699994452298,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 9.541300009004772,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.778099970892072,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 10.278900037519634,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.139599998481572,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 9.806099929846823,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.343700039200485,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 11.75359997432679,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.3355999775230885,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 9.02009999845177,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 6.88629993237555,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 10.439899982884526,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.790900068357587,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 9.158900007605553,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 9.801899897865951,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.104499964043498,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 10.74449997395277,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.445399998687208,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 9.915400063619018,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 6.833699997514486,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 8.4467000560835,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 8.06160003412515,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 9.384999983012676,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.416600012220442,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 9.69000009354204,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.397199980914593,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 9.131899918429554,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 5.110600031912327,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.324500009417534,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 11.414200067520142,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 12.706000008620322,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 7.1983999805524945,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 8.120799902826548,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 5.3801999893039465,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 8.644199930131435,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 5.15879993326962,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Compare our price with competitors",
+      "agents": [
+        "pricing"
+      ],
+      "latency_ms": 11.242200038395822,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 6.980899954214692,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 9.084100020118058,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 6.364600034430623,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 8.994200034067035,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 8.579600020311773,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 9.00680001359433,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 6.618599989451468,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 9.288899949751794,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 6.771699991077185,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.401600014418364,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 8.044800022616982,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 10.557000059634447,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 10.69549995008856,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 9.772100020200014,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.695000036619604,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 8.758799987845123,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.0309999864548445,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 8.678599959239364,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.319599972106516,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 8.905299939215183,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 6.855699932202697,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.408999954350293,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 8.056099992245436,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 6.786100100725889,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 9.936299989931285,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.657899986952543,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 6.636300007812679,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.424599956721067,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 8.960400009527802,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 11.292599956505,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.433000020682812,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 10.3815000038594,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.4526999378576875,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 10.210599983111024,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.232600008137524,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 9.537199977785349,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 6.652800017036498,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 8.814899949356914,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 6.747800041921437,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.114900043234229,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 6.94890005979687,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.308200001716614,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 8.95169994328171,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.378599955700338,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.282900041900575,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.945199962705374,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 9.84820001758635,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 6.746000028215349,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 9.333199937827885,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.338900002650917,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 10.249000042676926,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 6.929400027729571,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 9.513800032436848,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 6.641099927946925,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 8.560199989005923,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 4.247899982146919,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 4.141599987633526,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.0300999796018,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 4.322599968872964,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 4.231999977491796,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 8.931099902838469,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 6.084199994802475,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 8.07630002964288,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 5.085699958726764,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 5.841900012455881,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 10.03479992505163,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 6.898100022226572,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 8.087800000794232,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.346800062805414,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 10.475499904714525,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 6.483100005425513,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 8.472700021229684,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 6.081799976527691,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 9.081199998036027,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.9706000396981835,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 6.842699949629605,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 6.814500084146857,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 11.417000088840723,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.479399908334017,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 9.421200025826693,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 6.6420999355614185,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 5.28179993852973,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.714099949225783,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 5.048500024713576,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 5.080099916085601,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.710899924859405,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 4.495700006373227,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 5.340100033208728,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 5.038999952375889,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 4.029999952763319,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 4.254600033164024,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.038300042040646,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 3.9803999243304133,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 4.017300088889897,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 7.505700108595192,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 5.113900057040155,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 4.832300008274615,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 5.015600007027388,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 4.088799934834242,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Track my shipment delivery",
+      "agents": [
+        "logistics"
+      ],
+      "latency_ms": 4.018799983896315,
+      "status": "completed",
+      "tokens": 153,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.762400010600686,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 7.700999965891242,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.8995000068098307,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.8081000093370676,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 6.714100018143654,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.885100013576448,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.780099912546575,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 5.734700011089444,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 5.8524999767541885,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.8787999656051397,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 4.112700000405312,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 6.001999950967729,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.7460000021383166,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.6518999841064215,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.7685000570490956,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 7.187100010924041,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.8492000894621015,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 4.648600006476045,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 4.377100034616888,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.7748999893665314,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.7675000494346023,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 4.620099905878305,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 6.736300070770085,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.7884999765083194,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 4.02410002425313,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 4.199499962851405,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 7.546400069259107,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 4.718299955129623,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 4.016500082798302,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 6.521400064229965,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 4.04159992467612,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 5.177500075660646,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 4.01680008508265,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 4.11569990683347,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 5.93079999089241,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 4.279099986888468,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 4.997199983336031,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 4.181599942967296,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.632000065408647,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 6.160199991427362,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 4.303499939851463,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.7275999784469604,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.5791000118479133,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 6.574500002898276,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 4.03129996266216,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.6373999901115894,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.9072000654414296,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.939300077036023,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.6003999412059784,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.9201000472530723,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.9112999802455306,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 7.716999971307814,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.8110000314190984,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.495900076813996,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 5.011599976569414,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 4.454899928532541,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.667099983431399,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 3.5563999554142356,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 6.820400012657046,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 7.050700020045042,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 6.247199955396354,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 9.122599964030087,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 6.034500082023442,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 9.098200011067092,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 5.607299972325563,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 5.913700093515217,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 5.282399943098426,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 5.939899943768978,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 9.029199951328337,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 5.370100028812885,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 7.539800019003451,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 5.104299983941019,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 4.9220999935641885,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 5.720100016333163,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 9.052000008523464,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 8.134300005622208,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 16.97630004491657,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 8.606399991549551,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 14.409799943678081,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 11.966000078245997,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 8.881099987775087,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 11.416499968618155,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 9.92110010702163,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 10.96240000333637,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 7.905000005848706,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 7.421699934639037,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 11.83950004633516,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 7.209599949419498,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 11.419099988415837,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 8.010299992747605,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 10.36079996265471,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 10.96680003684014,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 7.29239999782294,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 10.853999992832541,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 8.908600080758333,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 7.960099959746003,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 8.324099937453866,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 9.787300019524992,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 9.633600013330579,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Customer support for my order",
+      "agents": [
+        "support"
+      ],
+      "latency_ms": 7.71030003670603,
+      "status": "completed",
+      "tokens": 155,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 10.877400054596364,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 6.804900011047721,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 9.235100005753338,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 8.743099984712899,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 13.641900033690035,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 9.457600070163608,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 8.05850001052022,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 5.420899949967861,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 8.814299944788218,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 6.880900007672608,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 9.081099997274578,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 5.824499996379018,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 7.768199895508587,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.4377000303938985,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.130600020289421,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 6.441499921493232,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.718200070783496,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.298099898733199,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.615599988028407,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 7.339700008742511,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.315600031986833,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.4905999675393105,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 9.411299950443208,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.180100047960877,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 7.802199921570718,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.283500020392239,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.0877999272197485,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 6.122099934145808,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.426499945111573,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 3.993400023318827,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.03740000911057,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 7.026899955235422,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.251300008036196,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 3.9633000269532204,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.3120000045746565,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.0120999328792095,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.020299995318055,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.059900064021349,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 10.664999950677156,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 7.4760999996215105,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 7.237200043164194,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 5.9695999370887876,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 6.5166999120265245,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 6.888300064019859,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.181999946013093,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.113200004212558,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 3.903200034983456,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 3.967000055126846,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.267300013452768,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.177599912509322,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 6.73250004183501,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.874899983406067,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 3.8577000377699733,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.714799928478897,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.638100042939186,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.414999973960221,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.424300044775009,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 6.382800056599081,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 3.9482000283896923,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 3.974699997343123,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 6.145099992863834,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.565700073726475,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.016699967905879,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.243099945597351,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 8.486200007610023,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.071200033649802,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.036700003780425,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.049399984069169,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 6.749400054104626,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.009599913842976,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 6.320500047877431,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 3.9807999273762107,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 3.946600016206503,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.52930002938956,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 6.106600048951805,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 3.729299991391599,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 3.8934999611228704,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 6.479000090621412,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.339000093750656,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 3.8263999158516526,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.269600030966103,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 3.937399946153164,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 3.8146000588312745,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 3.8846000097692013,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 5.7258999440819025,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 6.925099994987249,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.7729999059811234,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 5.5787001037970185,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 3.8629999617114663,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 3.918000031262636,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 3.9670999394729733,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 6.779200048185885,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.362500039860606,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.107999964617193,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 5.2356000524014235,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 5.997900036163628,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 4.465400008484721,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 14.324000105261803,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 6.817999994382262,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    },
+    {
+      "message_case": "Check stock and price",
+      "agents": [
+        "inventory",
+        "pricing"
+      ],
+      "latency_ms": 7.038099924102426,
+      "status": "completed",
+      "tokens": 166,
+      "tool_calls": 0
+    }
+  ]
+}

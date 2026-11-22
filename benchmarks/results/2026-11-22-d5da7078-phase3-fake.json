@@ -1,0 +1,51 @@
+{
+  "date_utc": "2026-11-22T08:41:49.914031+00:00",
+  "git_sha": "d5da7078138246b8b733478b7ae013de327dc639",
+  "working_tree_dirty": true,
+  "source_tree_sha256": "4651edd8d82053b958661f47d38aeb412cedbf16ac6a8d079fa1cdd18cef59a9",
+  "environment": {
+    "os": "Windows-11-10.0.22000-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 142 Stepping 9, GenuineIntel",
+    "python": "3.12.15",
+    "llm": "none; deterministic fakes only"
+  },
+  "dataset_size": 1,
+  "runs_per_agent": 100,
+  "command": "uv run python benchmarks/run_fake_agents.py",
+  "summary": {
+    "inventory": {
+      "runs": 100,
+      "success_rate": 1.0,
+      "latency_ms_p50": 0.002399901859462261,
+      "latency_ms_p95": 0.0027999049052596092,
+      "latency_ms_p99": 0.008100061677396297,
+      "mean_latency_ms": 0.0025699997786432505
+    },
+    "pricing": {
+      "runs": 100,
+      "success_rate": 1.0,
+      "latency_ms_p50": 0.004200031980872154,
+      "latency_ms_p95": 0.005600042641162872,
+      "latency_ms_p99": 0.012499978765845299,
+      "mean_latency_ms": 0.004542998503893614
+    },
+    "logistics": {
+      "runs": 100,
+      "success_rate": 1.0,
+      "latency_ms_p50": 0.002200016751885414,
+      "latency_ms_p95": 0.002700020559132099,
+      "latency_ms_p99": 0.004700035788118839,
+      "mean_latency_ms": 0.0023200002033263445
+    },
+    "support": {
+      "runs": 100,
+      "success_rate": 1.0,
+      "latency_ms_p50": 0.01919991336762905,
+      "latency_ms_p95": 0.022900057956576347,
+      "latency_ms_p99": 0.03599992487579584,
+      "mean_latency_ms": 0.020205002510920167
+    }
+  },
+  "scope": "serial in-process operations; excludes network, database, queue, and LLM latency"
+}

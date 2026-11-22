@@ -82,7 +82,7 @@ def main() -> None:
     postgres = asyncio.run(fixture(url, tenant, actor, cleanup=False))
     try:
         with tempfile.TemporaryDirectory() as directory:
-            prefix = Path(directory) / "load"
+            final_csv = Path(directory) / "completed.csv"
             server = subprocess.Popen(
                 [
                     sys.executable,
@@ -129,13 +129,15 @@ def main() -> None:
                         "-t",
                         f"{args.seconds}s",
                         "--only-summary",
-                        "--csv",
-                        str(prefix),
                     ],
-                    env={**os.environ, "CLOS_BENCH_TOKEN": token},
+                    env={
+                        **os.environ,
+                        "CLOS_BENCH_TOKEN": token,
+                        "CLOS_BENCH_FINAL_CSV": str(final_csv),
+                    },
                     timeout=args.seconds + 180,
                 )
-                with prefix.with_name("load_stats.csv").open(newline="", encoding="utf8") as stats:
+                with final_csv.open(newline="", encoding="utf8") as stats:
                     rows = list(csv.DictReader(stats))
             finally:
                 server.terminate()
