@@ -19,6 +19,13 @@ from clos.adapters.db.session import tenant_session
 
 router = APIRouter()
 registry = CollectorRegistry()
+rejected_runs = Counter(
+    "guardrail_admissions_rejected_total",
+    "Run submissions rejected by content policy",
+    ["reason"],
+    registry=registry,
+)
+
 retrieval_seconds = Histogram(
     "retrieval_latency_seconds", "Support retrieval and SQL hydration time", registry=registry
 )

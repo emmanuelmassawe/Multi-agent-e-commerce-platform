@@ -30,7 +30,9 @@ class GeminiAPIAdapter:
             config=types.GenerateContentConfig(
                 max_output_tokens=request.max_output_tokens,
                 temperature=0,
-                response_mime_type="application/json" if request.task == "respond" else "text/plain",
+                response_mime_type="application/json"
+                if request.task == "respond"
+                else "text/plain",
             ),
         )
         usage = response.usage_metadata

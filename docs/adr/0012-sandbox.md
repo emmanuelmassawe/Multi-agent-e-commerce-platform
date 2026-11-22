@@ -1,6 +1,6 @@
 # 0012. Docker-based sandbox for untrusted execution
 
-- Status: proposed
+- Status: accepted for Phase 7
 - Date: 2026-11-18
 
 ## Context
@@ -18,13 +18,13 @@ Isolation, network egress prevention, resource enforcement, auditability, and op
 
 ## Evidence
 
-The prescribed security rule requires Docker sandboxing. Isolation tests and cost are not measured yet.
+The integration tests inspect interfaces, UID, read-only root flags, no-new-privileges and CPU, memory and PID limits inside a real Linux container. They also exercise the wall timeout, oversized output and a successful numeric summary. Run with `TEST_DOCKER_SANDBOX=1` and `uv run --locked pytest tests/integration/test_sandbox.py`. Hosting cost has not been measured.
 
 ## Decision
 
-Record isolated Docker execution as the proposed direction; no code execution is included in Phase 0.
+Expose a typed numeric-summary tool to trusted runner hosts through a sandbox port. Only vetted backend code supplies the program. Each invocation uses a new non-root container from a pinned Python image, with isolated networking, bounded resources, and no host data mounts.
 
 ## Consequences
 
-Before enabling a sandbox tool, demonstrate no network access and enforce CPU, memory, time, and filesystem limits.
+Operators must provision the exact image on an isolated runner host. The public API has no code execution endpoint and the default service containers have no Docker daemon access. A failed runner invocation returns an error and never executes on the host interpreter.
 

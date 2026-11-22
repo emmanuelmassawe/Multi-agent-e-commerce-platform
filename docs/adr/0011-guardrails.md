@@ -1,6 +1,6 @@
 # 0011. Guardrails behind a replaceable interface
 
-- Status: proposed
+- Status: accepted for Phase 7
 - Date: 2026-11-18
 
 ## Context
@@ -18,13 +18,13 @@ Injection resistance, schema validation, latency, false positives, and replaceab
 
 ## Evidence
 
-The supplied security rule requires an interface and names both options. A comparative evaluation is not measured yet.
+The local Guardrails AI schema adapter processed the fixed routing and response fixtures. The security evals exercise refusal, malformed output, identifier redaction, untrusted evidence and tenant isolation with a scripted model. Reproduce with `uv run --locked python benchmarks/run_security_evals.py`. No provider-to-provider accuracy comparison has been measured.
 
 ## Decision
 
-Record a replaceable guardrails port; defer provider selection pending spike and eval dataset.
+Use Guardrails AI for local JSON schema checks behind `GuardrailsPort`. Apply local content rules before routing, before sending evidence to the model and before releasing answers. The classifier can return the out-of-scope sentinel. An invalid route or answer stops the run and retains its measured token usage.
 
 ## Consequences
 
-This ADR does not authorize one provider. Record evaluation results before accepting the implementation choice.
+Local validation uses no additional model calls or re-asks. Merchant policy remains independent of the SDK. Heuristic filters can miss novel phrasing or refer an ordinary request for review. The live Gemini quality and false-positive rates require representative merchant data.
 

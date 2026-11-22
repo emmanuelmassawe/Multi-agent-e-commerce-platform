@@ -1,7 +1,9 @@
 """Celery worker entry point for resumable agent runs."""
 
 from celery import Celery  # type: ignore[import-untyped]
+from celery.signals import worker_init  # type: ignore[import-untyped]
 
+from clos.adapters.security.guardrails import warm_guardrails
 from clos.config import settings
 from clos.logging import configure_logging
 
@@ -26,6 +28,13 @@ celery_app.conf.update(
         "dispatch-delivery": {"task": "clos.dispatch_delivery", "schedule": 2.0},
     },
 )
+
+
+def _prepare_worker(**_: object) -> None:
+    warm_guardrails()
+
+
+worker_init.connect(_prepare_worker, weak=False)
 
 
 def main() -> None:

@@ -60,3 +60,7 @@ The API exposes `retrieval_latency_seconds` (support retrieval and hydration), `
 ## Async delivery
 
 The API exports `delivery_jobs{status="pending"}` and `delivery_jobs{status="dead"}` from PostgreSQL under tenant RLS, aggregated without tenant or customer identifiers. The provisioned **Async delivery** dashboard displays both counts.
+
+## Phase 7 run admission
+
+The API increments `guardrail_admissions_rejected_total{reason}` when an authenticated run submission fails the content policy. The label is the fixed policy reason. The **Guardrails** dashboard displays the rejection rate per reason. A worker-side response referral is recorded separately in the tenant-scoped run explanation.

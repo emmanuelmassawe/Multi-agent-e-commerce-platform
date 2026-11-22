@@ -72,3 +72,7 @@ The owner's files contain no approved support corpus, embedding provider, reside
 ## Phase 6 integration settings
 
 The owner templates specify no feed URLs, per-tenant signing credentials, polling intervals or merchant quota targets. Each feed and schedule starts disabled. The generic carrier and polling formats are operator-configured adapters. Shopify currently requires a dedicated signing secret for each tenant. The initial quotas and retry limits are configurable engineering defaults. See the [operator runbook](runbooks/async-delivery.md).
+
+## Phase 7 content policy
+
+The owner's templates do not define approved discounts, refunds or topic exceptions. Free-form benefit claims require merchant review. An authenticated owner can still use the existing typed approval workflow. The initial policy targets common English instruction patterns, restricted topics and direct identifier formats. Locale-specific evaluation and policy calibration need representative merchant examples. Docker analysis runs on an isolated runner host with the pinned image provisioned in advance.

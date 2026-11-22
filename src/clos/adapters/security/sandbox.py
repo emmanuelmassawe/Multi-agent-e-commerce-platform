@@ -13,12 +13,21 @@ class SandboxError(RuntimeError):
     pass
 
 
+class _DockerExit(SandboxError):
+    def __init__(self, code: int) -> None:
+        super().__init__("Docker command failed")
+        self.code = code
+
+
 async def _command(*args: str, stdin: bytes = b"", timeout: float) -> bytes:
     executable = shutil.which("docker")
     if not executable:
         raise SandboxError("Docker runner unavailable")
     proc = await asyncio.create_subprocess_exec(
-        executable, *args, stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+        executable,
+        *args,
+        stdin=asyncio.subprocess.PIPE,
+        stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.DEVNULL,
     )
     assert proc.stdin and proc.stdout
@@ -31,8 +40,9 @@ async def _command(*args: str, stdin: bytes = b"", timeout: float) -> bytes:
                 result.extend(block)
                 if len(result) > MAX_BYTES:
                     raise SandboxError("Sandbox output exceeds limit")
-            if await proc.wait():
-                raise SandboxError("Docker command failed")
+            code = await proc.wait()
+            if code:
+                raise _DockerExit(code)
             return bytes(result)
     finally:
         if proc.returncode is None:
@@ -43,21 +53,73 @@ async def _command(*args: str, stdin: bytes = b"", timeout: float) -> bytes:
 
 
 class DockerSandbox:
-    async def run(self, source: str, data: bytes, *, seconds: float = 5) -> bytes:
-        if not 0 < seconds <= 10 or max(len(source.encode()), len(data)) > MAX_BYTES:
+    async def run(self, source: str, data: bytes, *, seconds: int = 5) -> bytes:
+        if not isinstance(seconds, int) or not 1 <= seconds <= 10:
+            raise SandboxError("Invalid execution deadline")
+        if max(len(source.encode()), len(data)) > MAX_BYTES:
             raise SandboxError("Invalid execution bounds")
         name = "clos-sandbox-" + uuid4().hex
         try:
             await _command(
-                "create", "--pull=never", "--name", name, "--interactive",
-                "--network", "none", "--ipc", "none", "--read-only", "--user", "65534:65534",
-                "--cap-drop", "ALL", "--security-opt", "no-new-privileges=true",
-                "--cpus", "0.5", "--memory", "64m", "--memory-swap", "64m",
-                "--pids-limit", "32", "--log-driver", "none",
-                IMAGE, "python", "-I", "-B", "-c", source, timeout=30,
+                "create",
+                "--pull=never",
+                "--name",
+                name,
+                "--interactive",
+                "--network",
+                "none",
+                "--ipc",
+                "none",
+                "--read-only",
+                "--user",
+                "65534:65534",
+                "--cap-drop",
+                "ALL",
+                "--security-opt",
+                "no-new-privileges=true",
+                "--cpus",
+                "0.5",
+                "--memory",
+                "64m",
+                "--memory-swap",
+                "64m",
+                "--pids-limit",
+                "32",
+                "--log-driver",
+                "none",
+                IMAGE,
+                "/bin/busybox",
+                "timeout",
+                "-s",
+                "KILL",
+                str(seconds),
+                "python",
+                "-I",
+                "-B",
+                "-c",
+                source,
+                timeout=30,
             )
-            return await _command("start", "--attach", "--interactive", name,
-                                  stdin=data, timeout=seconds)
+            # The guest watchdog starts with Python. Allow a separate, bounded interval for
+            # Docker Desktop to start and attach, without extending the program's deadline.
+            try:
+                output = await _command(
+                    "start", "--attach", "--interactive", name, stdin=data, timeout=15 + seconds
+                )
+            except _DockerExit as exc:
+                if exc.code != 137:
+                    raise
+                output = b""
+            state = await _command(
+                "inspect", "--format", "{{.State.ExitCode}} {{.State.OOMKilled}}", name, timeout=10
+            )
+            if state.strip() == b"137 true":
+                raise SandboxError("Sandbox memory limit exceeded")
+            if state.strip() == b"137 false":
+                raise SandboxError("Sandbox deadline exceeded or process killed")
+            if state.strip() != b"0 false":
+                raise SandboxError("Sandbox program failed")
+            return output
         except TimeoutError:
             raise SandboxError("Sandbox deadline exceeded") from None
         finally:

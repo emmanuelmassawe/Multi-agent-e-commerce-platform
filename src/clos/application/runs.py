@@ -6,6 +6,7 @@ from uuid import UUID
 from langgraph.types import Command
 
 from clos.agents.supervisor.graph import UsageRecord, checkpoint_config
+from clos.application.guardrails import REFERRAL, PolicyViolation, inspect_text
 
 
 class RunRepositoryPort(Protocol):
@@ -39,6 +40,12 @@ async def execute_supervisor_run(
 ) -> dict[str, Any]:
     """Start or resume a graph and persist final status plus token usage."""
     await repository.start(tenant_id, run_id)
+    if resume is None and not recover and saved_result is None:
+        try:
+            message = inspect_text(message)
+        except PolicyViolation as exc:
+            message = ""
+            saved_result = {"status": "failed", "policy_reason": str(exc), "response": REFERRAL}
     initial_state: dict[str, object] = {
         "tenant_id": str(tenant_id),
         "run_id": str(run_id),

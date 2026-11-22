@@ -56,3 +56,7 @@ Private export and deletion are documented in the [customer memory runbook](../r
 ## Async delivery
 
 Async jobs include tenant and actor identifiers, hashed idempotency keys, input fingerprints, retry state and minimized payloads. A pending or dead run can contain merchant-entered personal data in its message. Completed jobs clear their payloads. Run events contain tenant and run identifiers, timestamps, node/tool names and model usage counts. Webhooks discard unused Shopify fields before persistence. Audit observations can link orders or shipments to a customer. Apply access and retention controls to dead letters, the journal, audits, graph checkpoints and backups. Automated retention for these records is pending.
+
+## Run content minimization
+
+New submissions store minimized message text plus the fingerprint of the original tenant-scoped request body for idempotency. The model receives filtered user text and evidence. Policy failures store a fixed reason code in the run explanation. The filter recognizes common direct identifiers and credential formats. Free text can still contain personal names and other indirect identifiers. Historical checkpoints and documents remain within their existing access and retention controls.

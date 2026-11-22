@@ -3,6 +3,7 @@
 ```mermaid
 stateDiagram-v2
   [*] --> ValidateInput
+  ValidateInput --> Stopped: policy rejection
   ValidateInput --> BudgetCheck
   BudgetCheck --> ClassifyIntent
   BudgetCheck --> Stopped: budget exceeded / kill switch
@@ -20,7 +21,9 @@ stateDiagram-v2
   RevalidateApproval --> Rejected: mismatch / kill switch / expired
   ExecuteTool --> Aggregate
   RunIndependentAgents --> Aggregate
-  Aggregate --> Respond
+  Aggregate --> ValidateAnswer
+  ValidateAnswer --> Respond: schema and content accepted
+  ValidateAnswer --> Stopped: merchant review
   Rejected --> Respond
   Respond --> [*]
   Stopped --> [*]

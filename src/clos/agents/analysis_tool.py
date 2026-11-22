@@ -9,7 +9,7 @@ from clos.domain.identity import RiskLevel
 
 
 class SandboxPort(Protocol):
-    async def run(self, source: str, data: bytes, *, seconds: float = 5) -> bytes: ...
+    async def run(self, source: str, data: bytes, *, seconds: int = 5) -> bytes: ...
 
 
 class NumericSeries(BaseModel):
@@ -37,5 +37,11 @@ def summary_tool(sandbox: SandboxPort) -> ToolSpec:
         raw = await sandbox.run(_SUMMARY, data)
         return Summary.model_validate_json(raw).model_dump()
 
-    return ToolSpec("summarize_values", NumericSeries, RiskLevel.READ, summarize,
-                    timeout_seconds=50, max_retries=0)
+    return ToolSpec(
+        "summarize_values",
+        NumericSeries,
+        RiskLevel.READ,
+        summarize,
+        timeout_seconds=80,
+        max_retries=0,
+    )

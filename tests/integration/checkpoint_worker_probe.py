@@ -12,6 +12,7 @@ from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from sqlalchemy.engine import make_url
 
 from clos.adapters.llm.providers import FakeLLM
+from clos.adapters.security.guardrails import warm_guardrails
 from clos.agents.supervisor.graph import build_supervisor_graph, checkpoint_config
 
 
@@ -60,4 +61,6 @@ if __name__ == "__main__":
         async with asyncio.timeout(30):
             await main(sys.argv[1], UUID(sys.argv[2]), UUID(sys.argv[3]), Path(sys.argv[4]))
 
+    # Match the Celery worker startup before timing checkpoint and graph operations.
+    warm_guardrails()
     asyncio.run(probe(), loop_factory=loop_factory)

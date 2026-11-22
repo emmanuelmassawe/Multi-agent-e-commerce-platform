@@ -11,7 +11,9 @@ from clos.adapters.security.sandbox import DockerSandbox, SandboxError
 from clos.agents.analysis_tool import NumericSeries, summary_tool
 from clos.agents.tools import ToolContext
 
-pytestmark = pytest.mark.skipif(os.getenv("TEST_DOCKER_SANDBOX") != "1", reason="Docker test opt-in")
+pytestmark = pytest.mark.skipif(
+    os.getenv("TEST_DOCKER_SANDBOX") != "1", reason="Docker test opt-in"
+)
 
 _PROBE = """
 import json, os, socket
@@ -31,16 +33,18 @@ print(json.dumps({
 def test_isolation_and_typed_analysis() -> None:
     async def scenario() -> None:
         runner = DockerSandbox()
-        result = json.loads(await runner.run(_PROBE,b""))
+        result = json.loads(await runner.run(_PROBE, b""))
         assert result["interfaces"] == ["lo"]
         assert result["readonly"] and result["uid"] == 65534
         assert result["privileges"] == "1"
-        quota, period = map(int,result["cpu"])
+        quota, period = map(int, result["cpu"])
         assert quota / period == 0.5
         assert result["memory"] == 64 * 1024 * 1024 and result["pids"] == 32
         spec = summary_tool(runner)
-        assert await spec.handler(NumericSeries(values=[2,5,3]), ToolContext(uuid4(),uuid4(),"sample")) == {
-            "count":3,"minimum":2,"maximum":5}
+        assert await spec.handler(
+            NumericSeries(values=[2, 5, 3]), ToolContext(uuid4(), uuid4(), "sample")
+        ) == {"count": 3, "minimum": 2, "maximum": 5}
+
     asyncio.run(scenario())
 
 
@@ -48,7 +52,8 @@ def test_execution_deadline_and_output_limit() -> None:
     async def scenario() -> None:
         runner = DockerSandbox()
         with pytest.raises(SandboxError, match="deadline"):
-            await runner.run("import time; time.sleep(15)",b"",seconds=1)
+            await runner.run("import time; time.sleep(15)", b"", seconds=1)
         with pytest.raises(SandboxError, match="output"):
-            await runner.run("print('x' * 17000)",b"")
+            await runner.run("print('x' * 17000)", b"")
+
     asyncio.run(scenario())

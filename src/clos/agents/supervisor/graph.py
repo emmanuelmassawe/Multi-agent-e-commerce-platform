@@ -13,12 +13,11 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import Send
 
 from clos.adapters.security.guardrails import LocalGuardrails
-from clos.application.guardrails import REFERRAL, GuardrailsPort, PolicyViolation
 from clos.agents.budgets import BudgetLimits
 from clos.agents.common import AgentContext, AgentRunner
 from clos.application.delivery import emit
+from clos.application.guardrails import REFERRAL, GuardrailsPort, PolicyViolation
 from clos.application.llm import LLMPort, LLMRequest
-
 
 
 class AgentResult(TypedDict):
@@ -112,8 +111,15 @@ def build_supervisor_graph(
         try:
             message = policy.request(state["message"])
         except PolicyViolation as exc:
-            return {"status":"failed","policy_reason":str(exc),"response":REFERRAL,"message":"","steps":1}
-        prompt = f"{load_prompt('classify_v2.md')}\n\nUser request:\n{json.dumps(message, ensure_ascii=False)}"
+            return {
+                "status": "failed",
+                "policy_reason": str(exc),
+                "response": REFERRAL,
+                "message": "",
+                "steps": 1,
+            }
+        user_data = json.dumps(message, ensure_ascii=False)
+        prompt = f"{load_prompt('classify_v2.md')}\n\nUser request:\n{user_data}"
         input_estimate = max(1, len(prompt.split()))
         output_limit = budget.max_tokens - input_estimate
         if output_limit < 1:
@@ -155,8 +161,15 @@ def build_supervisor_graph(
         try:
             selected = policy.routes(response.text)
         except PolicyViolation as exc:
-            return {"status":"failed","policy_reason":str(exc),"response":REFERRAL,"steps":1,
-                    "message":message,"tokens":response.input_tokens+response.output_tokens,"usage_records":[usage_record]}
+            return {
+                "status": "failed",
+                "policy_reason": str(exc),
+                "response": REFERRAL,
+                "steps": 1,
+                "message": message,
+                "tokens": response.input_tokens + response.output_tokens,
+                "usage_records": [usage_record],
+            }
         if used_steps + len(selected) + 1 > budget.max_steps:
             stopped = _budget_stop("step", started_at)
             stopped.update(
@@ -205,7 +218,7 @@ def build_supervisor_graph(
         try:
             message = policy.request(state["message"])
         except PolicyViolation:
-            return {"agent_results":[{"agent":agent,"summary":REFERRAL}],"steps":1}
+            return {"agent_results": [{"agent": agent, "summary": REFERRAL}], "steps": 1}
         if runner is not None:
             summary = await runner.run(
                 message,
@@ -236,12 +249,12 @@ def build_supervisor_graph(
         try:
             message = policy.request(state["message"])
             evidence = [
-                {"agent":policy.evidence(row["agent"]), "summary":policy.evidence(row["summary"])}
+                {"agent": policy.evidence(row["agent"]), "summary": policy.evidence(row["summary"])}
                 for row in state.get("agent_results", [])
             ]
         except PolicyViolation as exc:
-            return {"status":"failed","policy_reason":str(exc),"response":REFERRAL,"steps":1}
-        data = json.dumps({"request":message,"evidence":evidence},ensure_ascii=False)
+            return {"status": "failed", "policy_reason": str(exc), "response": REFERRAL, "steps": 1}
+        data = json.dumps({"request": message, "evidence": evidence}, ensure_ascii=False)
         prompt = f"{load_prompt('aggregate_v2.md')}\n\n{data}"
         input_estimate = max(1, len(prompt.split()))
         output_limit = remaining - input_estimate
@@ -287,11 +300,11 @@ def build_supervisor_graph(
             return stopped
         if elapsed >= budget.max_wall_seconds:
             return _budget_stop("wall-clock", started_at)
-        outcome: dict[str, object] = {"status":"completed"}
+        outcome: dict[str, object] = {"status": "completed"}
         try:
             outcome["response"] = policy.answer(response.text)
         except PolicyViolation as exc:
-            outcome = {"status":"failed", "response":REFERRAL, "policy_reason":str(exc)}
+            outcome = {"status": "failed", "response": REFERRAL, "policy_reason": str(exc)}
         return {
             **outcome,
             "steps": 1,

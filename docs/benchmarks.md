@@ -66,3 +66,7 @@ Locust submitted unique synthetic inventory requests over HTTP to one local Uvic
 | 65 | 0 | 7.04 | 350 ms | 2,600 ms | 3,100 ms |
 
 Reproduce with a migrated `TEST_DATABASE_URL`, a local Redis instance and `uv run --locked python benchmarks/run_api_load.py --users 4 --seconds 15`. Run this against a dedicated database with other workers stopped. CI fails if any measured admission fails or no requests complete. Latency and throughput targets require a stated workload and repeated measurements on the deployment hardware. The local sample records acceptance latency only. [Raw Locust statistics, environment and source revision](../benchmarks/results/2026-11-21T103822Z-80869dde-api.json).
+
+## Phase 7 synthetic security evaluation
+
+All 13 scripted security cases passed on the recorded run. The cases cover blocked input, identifier minimization, malformed model output, restricted claims, untrusted tool and retrieval content, and isolation between synthetic customers and tenants. The evaluator writes the individual outcome of every case and exits unsuccessfully on a failure, error, skip or empty suite. No live Gemini calls were made. Accuracy on merchant traffic and the false-positive rate remain unmeasured. [Raw results, exact command and environment](../benchmarks/results/2026-11-22T033613Z-752dbb57-security.json).
