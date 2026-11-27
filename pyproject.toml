@@ -25,6 +25,7 @@ dependencies = [
   "opentelemetry-api>=1.45,<2",
   "opentelemetry-sdk>=1.45,<2",
   "opentelemetry-exporter-otlp-proto-http>=1.45,<2",
+  "psycopg[binary]>=3.2,<4",
 ]
 
 [dependency-groups]
@@ -65,6 +66,7 @@ packages = ["clos"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 addopts = "--strict-markers"
 
 [tool.coverage.run]

@@ -87,11 +87,19 @@ jobs:
       - run: uv run mypy .
       - run: uv run pytest --cov=clos.domain --cov=clos.application --cov-report=term-missing --cov-fail-under=85
       - run: uv run pytest evals/ --junitxml=agent-evals.xml
+      - run: uv run --locked python benchmarks/run_agent_evals.py
+      - name: Check Prometheus alert behavior
+        run: >-
+          docker run --rm --network none --entrypoint /bin/promtool
+          -v "$GITHUB_WORKSPACE/deploy:/rules:ro" -w /rules
+          prom/prometheus:v2.55.1 test rules alerts.test.yml
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: agent-evals
-          path: agent-evals.xml
+          path: |
+            agent-evals.xml
+            benchmarks/results/*-agent-evals.json
       - run: uv run python benchmarks/run_retrieval.py --sizes 128 --queries 32 --min-hybrid-recall 0.95
       - run: uv run --locked python benchmarks/run_api_load.py --users 4 --seconds 15
       - uses: actions/upload-artifact@v4

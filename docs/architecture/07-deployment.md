@@ -12,6 +12,14 @@ flowchart TB
     MQ[(RabbitMQ)]
     LF[Langfuse]
     Prom[Prometheus / Grafana]
+    API -->|allowlisted OTLP| LF
+    Worker -->|allowlisted OTLP| LF
+    LF --> Ingest[Langfuse worker via Redis and S3 events]
+    Ingest --> CH[(ClickHouse observations)]
+    LF --> Meta[(Langfuse Postgres)]
+    Prom -->|authenticated scrape| API
+    Worker --> Counters[Shared process counters]
+    API --> Counters
     Dev --> API
     API --> PG
     API --> R

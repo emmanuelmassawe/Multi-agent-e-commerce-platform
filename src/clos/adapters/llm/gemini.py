@@ -31,7 +31,7 @@ class GeminiAPIAdapter:
                 max_output_tokens=request.max_output_tokens,
                 temperature=0,
                 response_mime_type="application/json"
-                if request.task == "respond"
+                if request.task in {"respond", "judge"}
                 else "text/plain",
             ),
         )

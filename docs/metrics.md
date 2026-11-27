@@ -4,45 +4,39 @@ All benchmark figures remain **not measured yet** unless produced by a script in
 observed from live metrics. Phase 2 uses the deterministic fake LLM in tests; its token and cost
 values are synthetic and are not production measurements.
 
-## Phase 2 runtime metrics
+## Run and agent metrics
 
-| Metric | Labels | Source | Status |
-|---|---|---|---|
-| `agent_run_duration_seconds` | tenant, agent, outcome | worker runtime | instrumentation pending |
-| `agent_run_success_total` | tenant, agent, outcome | worker runtime | instrumentation pending |
-| `llm_tokens_total` | tenant, agent, model, direction | persisted `TokenUsage` | available in run records; Prometheus export pending |
-| `llm_cost_usd_total` | tenant, agent, model | persisted `TokenUsage` | available when provider returns cost; real provider not configured |
-| `budget_exceeded_total` | tenant, budget | supervisor runtime | status recorded on `AgentRun`; Prometheus export pending |
-| `tool_call_duration_seconds` | tenant, tool, outcome | tool registry | instrumentation pending |
-| `tool_call_errors_total` | tenant, tool, risk_level | `ToolCall` records | persisted tool-call outcomes; Prometheus export pending |
+Prometheus authenticates to `/metrics` for the following tenant-labelled series. A merchant JWT
+or anonymous request receives only the aggregate memory, delivery and admission metrics below.
+The provisioned Grafana dashboard **Agent runs and approvals** uses the private scrape.
 
-Tenant labels must use tenant IDs and must not contain names, emails, prompts, or other PII. Grafana
-dashboards and alert thresholds are not measured/configured yet.
+| Metric | Labels | Observation |
+|---|---|---|
+| `agent_run_duration_seconds` | tenant, agent, outcome | Histogram from admission to terminal state, including approval waits |
+| `agent_run_success_total` | tenant, agent, outcome | Terminal runs grouped by outcome. The success numerator selects completed runs |
+| `llm_tokens_total` | tenant, agent, model, direction | Persisted input and output token counts |
+| `llm_cost_usd_total` | tenant, agent, model | Sum of reported USD charges |
+| `llm_unpriced_calls_total` | tenant, agent, model | Usage records with unknown cost |
+| `budget_exceeded_total` | tenant, budget | Terminal budget stops, including unspecified reasons from older records |
+| `oldest_active_run_seconds` | tenant | Age since the oldest queued or running run last changed state |
+| `tool_call_duration_seconds` | tenant, tool, outcome | Handler attempt latency. Each retry is observed separately |
+| `tool_call_errors_total` | tenant, tool, risk_level | Failed handler attempts |
+| `inventory_stockout_forecast_total` | tenant, outcome | Inventory positions with an estimated or unknown forecast |
+| `inventory_reorder_proposal_total` | tenant, approval_required | Reorder drafts |
+| `pricing_recommendation_total` | tenant, approval_required | Recommendations with an attributable tenant context |
+| `logistics_delay_assessment_total` | tenant, outcome | Delayed, on-time and unknown assessments with tenant context |
+| `support_answer_draft_total` | tenant, evidence_found | Drafts with or without safe retrieved evidence |
+| `support_escalation_draft_total` | tenant | Escalation drafts |
+| `approvals_pending` | tenant, agent | Pending approval rows |
+| `approval_latency_seconds` | tenant, agent, outcome | Time from request creation to recorded decision |
+| `approval_outcome_total` | tenant, agent, outcome | Decisions with a decision timestamp |
 
-## Phase 3 agent metrics
-
-| Metric | Labels | Source | Status |
-|---|---|---|---|
-| `inventory_stockout_forecast_total` | tenant, outcome | Inventory agent | instrumentation pending |
-| `inventory_reorder_proposal_total` | tenant, approval_required | Inventory agent | instrumentation pending |
-| `pricing_recommendation_total` | tenant, approval_required | Pricing agent | instrumentation pending |
-| `logistics_delay_assessment_total` | tenant, outcome | Logistics agent | instrumentation pending |
-| `support_answer_draft_total` | tenant, evidence_found | Support agent | instrumentation pending |
-| `support_escalation_draft_total` | tenant | Support agent | instrumentation pending |
-
-These proposed business metrics have no live exporter or dashboard yet. The Phase 3 fake benchmark
-measures only serial in-process operation latency and is not a business outcome or production SLO.
-
-## Phase 4 approval metrics
-
-| Metric | Labels | Source | Status |
-|---|---|---|---|
-| `approvals_pending` | tenant, agent | approval request rows | instrumentation pending |
-| `approval_latency_seconds` | tenant, agent, outcome | created/decided timestamps | instrumentation pending |
-| `approval_outcome_total` | tenant, agent, outcome | approval and audit rows | instrumentation pending |
-
-The dashboard SSE stream exposes individual tenant-scoped approval events. Prometheus export and
-Grafana panels for these metrics are **not implemented yet**.
+Run, approval and usage series reflect retained PostgreSQL records under tenant RLS. A replay
+of a completed run contributes one row. Deleting source history can reset the corresponding
+series. Tool and business counters reflect calls in instrumented processes and reset when
+the Compose metric volume is unmounted. Snapshot reads do not increment business proposal counters.
+Fake model usage is identified by its model label. Gemini usage with unknown cost increments
+the unpriced counter. See the [operations runbook](runbooks/observability.md).
 
 ## Benchmark status
 

@@ -62,7 +62,8 @@ async def response_headers(request: Request, call_next: RequestResponseEndpoint)
         response = await call_next(request)
         route = getattr(request.scope.get("route"), "path", None)
         if route is not None:
-            span.update_name(f"{request.method} {route}")
+            span.update_name(route)
+            span.set_attribute("http.route", route)
         span.set_attribute("http.response.status_code", response.status_code)
         if response.status_code >= 500:
             span.set_status(StatusCode.ERROR)

@@ -65,12 +65,13 @@ class OperationalMetrics:
         tid = str(tenant)
         age = await db.scalar(
             text("""
-            SELECT extract(epoch FROM now() - min(created_at)) FROM agent_runs
+            SELECT extract(epoch FROM now() - min(updated_at)) FROM agent_runs
             WHERE tenant_id=:tenant AND status IN ('queued','running')
         """),
             params,
         )
         self.age.add_metric([tid], max(0, float(age or 0)))
+        breaches = dict.fromkeys(("token", "step", "wall-clock"), 0)
         for reason, count in (
             await db.execute(
                 text("""
@@ -80,6 +81,8 @@ class OperationalMetrics:
                 params,
             )
         ).tuples():
+            breaches[reason] = count
+        for reason, count in breaches.items():
             self.breaches.add_metric([tid, reason], count)
         for agent, model, incoming, outgoing, cost, unknown in (
             await db.execute(

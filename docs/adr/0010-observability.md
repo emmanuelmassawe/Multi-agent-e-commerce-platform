@@ -22,9 +22,15 @@ The prescribed stack names the first option. Costs and comparative performance a
 
 ## Decision
 
-Record the prescribed combination as proposed.
+Send allowlisted OTel spans from API and worker through the Langfuse OTLP HTTP endpoint.
+A run UUID is the trace ID across queue delivery, retries and approval resumes.
+Collect retained run, token and approval metrics from tenant-scoped PostgreSQL aggregates.
+Collect short-lived tool attempts and business outcomes with the Prometheus client.
+Restrict tenant-labelled metrics to the operational scrape credential.
 
 ## Consequences
 
-PII redaction and metric definitions must be designed before traces or production dashboards are enabled.
+Trace attributes exclude messages, credentials, tool arguments, returned evidence and exception text.
+The local metrics collector needs readable worker counters. A deployment across hosts must scrape
+each replica and aggregate in Prometheus. Persisted totals follow the data retention lifecycle.
 

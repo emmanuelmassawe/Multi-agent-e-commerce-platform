@@ -15,6 +15,7 @@ from decimal import Decimal
 from unittest.mock import Mock
 from uuid import UUID, uuid4
 
+import httpx
 import pytest
 from celery.contrib.testing.worker import start_worker  # type: ignore[import-untyped]
 from fastapi.testclient import TestClient
@@ -142,6 +143,49 @@ def test_run_through_broker(
                 break
             time.sleep(1)
         assert state == "completed", client.get("/v1/dead-letters").json()
+    # A merchant JWT may read its own run, while the ops scrape spans tenants.
+    assert str(tenant) not in client.get("/metrics").text
+    scrape_key = secrets.token_urlsafe(32)
+    monkeypatch.setattr(settings, "metrics_scrape_token", SecretStr(scrape_key))
+    scrape = client.get("/metrics", headers={"Authorization": f"Bearer {scrape_key}"})
+    assert scrape.status_code == 200
+    success = f'agent_run_success_total{{agent="supervisor",outcome="completed",tenant="{tenant}"}}'
+    assert success + " 1" in scrape.text
+    assert f'tenant="{tenant}",tool="read_inventory_snapshot"' in scrape.text
+    assert 'model="fake-deterministic"' in scrape.text
+    assert "check inventory stock" not in scrape.text
+    if os.getenv("TEST_LANGFUSE") == "1":
+        assert settings.langfuse_public_key and settings.langfuse_secret_key
+        trace_id = UUID(first).hex
+        expected = {
+            "supervisor.execute",
+            "agent.inventory",
+            "tool.read_inventory_snapshot",
+            "llm.classify",
+            "llm.respond",
+        }
+        with httpx.Client(
+            base_url=settings.langfuse_base_url,
+            auth=(settings.langfuse_public_key, settings.langfuse_secret_key.get_secret_value()),
+            timeout=10,
+        ) as traces:
+            deadline = time.monotonic() + 120
+            while True:
+                fetched = traces.get(
+                    "/api/public/v2/observations",
+                    params={"traceId": trace_id, "fields": "core,time,usage"},
+                )
+                fetched.raise_for_status()
+                observations = {row["name"]: row for row in fetched.json()["data"]}
+                if expected <= observations.keys():
+                    break
+                assert time.monotonic() < deadline, expected - observations.keys()
+                time.sleep(2)
+            tool = observations["tool.read_inventory_snapshot"]
+            assert tool["parentObservationId"] == observations["agent.inventory"]["id"]
+            generation = observations["llm.classify"]
+            assert generation["type"] == "GENERATION" and generation["usageDetails"]["total"] > 0
+            assert generation["endTime"] and generation["startTime"]
     response = client.get(path + "/events")
     assert response.status_code == 200
     rows = [

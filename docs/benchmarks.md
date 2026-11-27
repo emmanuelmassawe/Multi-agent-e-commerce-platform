@@ -72,3 +72,10 @@ Reproduce with a migrated `TEST_DATABASE_URL`, a local Redis instance and `uv ru
 All 13 scripted security cases passed on the recorded run. The cases cover blocked input, identifier minimization, malformed model output, restricted claims, untrusted tool and retrieval content, and isolation between synthetic customers and tenants. The evaluator writes the individual outcome of every case and exits unsuccessfully on a failure, error, skip or empty suite. No live Gemini calls were made. Accuracy on merchant traffic and the false-positive rate remain unmeasured. [Raw results, exact command and environment](../benchmarks/results/2026-11-22T084206Z-d5da7078-security.json).
 
 The [Phase 7 HTTP rerun](../benchmarks/results/2026-11-22T084710Z-d5da7078-api.json) recorded 142 run submissions, zero failures and p95 admission latency of 930 ms. Both the saved statistics and the Locust terminal summary counted all 142 submissions. The [earlier periodic CSV snapshot](../benchmarks/results/2026-11-22T084258Z-d5da7078-api.json) captured 219 requests before the terminal count reached 224. The benchmark now writes its statistics after the virtual users stop.
+
+## Phase 8 golden decisions
+
+All eight synthetic cases matched their reference decisions in the recorded deterministic run.
+The report includes the dataset and prompt fingerprints, source revision and command.
+Live Gemini judge quality on merchant traffic is not measured yet.
+[Per-case results](../benchmarks/results/20261127T165025Z-2b998a3b-agent-evals.json)

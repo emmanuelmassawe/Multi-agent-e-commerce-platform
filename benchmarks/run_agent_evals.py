@@ -101,6 +101,11 @@ async def judge(provider: LLMPort, case: Case, result: dict[str, Any]) -> tuple[
 
 
 async def evaluate(use_gemini: bool) -> bool:
+    cases = [Case.model_validate(raw) for raw in json.loads(DATA.read_text(encoding="utf8"))]
+    if {case.agent for case in cases} != {"inventory", "pricing", "logistics", "support"}:
+        raise ValueError("The golden dataset must exercise every commerce agent")
+    if len({case.id for case in cases}) != len(cases):
+        raise ValueError("Golden case IDs must be unique")
     provider = None
     if use_gemini:
         if not (settings.gemini_api_key or settings.gemini_fallback_api_keys):
@@ -108,8 +113,7 @@ async def evaluate(use_gemini: bool) -> bool:
         provider = build_worker_llm(settings)
     rows = []
     try:
-        for raw in json.loads(DATA.read_text(encoding="utf8")):
-            case = Case.model_validate(raw)
+        for case in cases:
             result = await candidate(case)
             passed = result == case.reference
             record: dict[str, Any] = {

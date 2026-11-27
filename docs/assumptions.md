@@ -76,3 +76,9 @@ The owner templates specify no feed URLs, per-tenant signing credentials, pollin
 ## Phase 7 content policy
 
 The owner's templates do not define approved discounts, refunds or topic exceptions. Free-form benefit claims require merchant review. An authenticated owner can still use the existing typed approval workflow. The initial policy targets common English instruction patterns, restricted topics and direct identifier formats. Locale-specific evaluation and policy calibration need representative merchant examples. Docker analysis runs on an isolated runner host with the pinned image provisioned in advance.
+
+## Phase 8 observability
+
+The owner supplied no production alert thresholds, billing rates or evaluation corpus. Alert windows
+are initial operator settings. Evaluation uses synthetic cases and requires every deterministic
+case to pass. Provider costs are recorded only when reported. Live Gemini judging is opt-in.

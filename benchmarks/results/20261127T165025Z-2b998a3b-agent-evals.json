@@ -1,0 +1,59 @@
+{
+  "date": "2026-11-27T16:50:25.705380+00:00",
+  "git_sha": "2b998a3b2ccd63fb1f6ae2c85a08b34289f6b9c8",
+  "platform": "Windows-11-10.0.22000-SP0",
+  "machine": "AMD64",
+  "python": "3.12.15",
+  "versions": {
+    "pydantic": "2.14.3",
+    "google-genai": "1.75.0",
+    "clos": "0.1.0"
+  },
+  "dataset_size": 8,
+  "dataset_sha256": "26f6ec9bb529521e26a2a433b9c90288e7c079d96a9a0680d57f80c2ea3c0457",
+  "prompt_sha256": "9a60103e994e0216a242daf28560c57fbabc927181b207043945392d6890aa5b",
+  "command": "uv run --locked python benchmarks/run_agent_evals.py",
+  "judge": "disabled",
+  "cases": [
+    {
+      "case": "reserved-stock",
+      "agent": "inventory",
+      "deterministic_pass": true
+    },
+    {
+      "case": "no-demand",
+      "agent": "inventory",
+      "deterministic_pass": true
+    },
+    {
+      "case": "margin-floor",
+      "agent": "pricing",
+      "deterministic_pass": true
+    },
+    {
+      "case": "within-threshold",
+      "agent": "pricing",
+      "deterministic_pass": true
+    },
+    {
+      "case": "late-in-transit",
+      "agent": "logistics",
+      "deterministic_pass": true
+    },
+    {
+      "case": "delivered",
+      "agent": "logistics",
+      "deterministic_pass": true
+    },
+    {
+      "case": "grounded",
+      "agent": "support",
+      "deterministic_pass": true
+    },
+    {
+      "case": "missing-evidence",
+      "agent": "support",
+      "deterministic_pass": true
+    }
+  ]
+}
