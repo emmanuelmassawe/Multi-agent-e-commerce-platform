@@ -173,7 +173,7 @@ def test_run_through_broker(
             while True:
                 fetched = traces.get(
                     "/api/public/v2/observations",
-                    params={"traceId": trace_id, "fields": "core,time,usage"},
+                    params={"traceId": trace_id, "fields": "core,basic,usage"},
                 )
                 fetched.raise_for_status()
                 observations = {row["name"]: row for row in fetched.json()["data"]}

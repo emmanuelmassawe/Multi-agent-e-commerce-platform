@@ -97,6 +97,11 @@ def run_observation(tenant: UUID, run: UUID, name: str) -> Iterator[Span]:
         _run.reset(token)
 
 
+def flush_observations() -> None:
+    """Deliver completed worker spans before a short-lived job releases its process."""
+    _provider(os.getpid()).force_flush(timeout_millis=10_000)
+
+
 class ObservedLLM:
     def __init__(self, provider: LLMPort) -> None:
         self.provider = provider

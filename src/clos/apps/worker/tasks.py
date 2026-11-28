@@ -22,7 +22,7 @@ from clos.application.delivery import events
 from clos.application.runs import execute_supervisor_run
 from clos.apps.worker.main import celery_app
 from clos.config import settings
-from clos.telemetry import run_observation
+from clos.telemetry import flush_observations, run_observation
 
 
 def _psycopg_url(url: str) -> str:
@@ -30,17 +30,20 @@ def _psycopg_url(url: str) -> str:
 
 
 async def _execute(tenant_id: UUID, run_id: UUID, message: str) -> dict[str, object]:
-    with run_observation(tenant_id, run_id, "supervisor.execute") as span:
-        result = await _execute_graph(tenant_id, run_id, message)
-        outcome = (
-            "awaiting_approval"
-            if result.get("__interrupt__")
-            else str(result.get("status", "failed"))
-        )
-        span.set_attribute("clos.outcome", outcome)
-        if outcome in {"budget_exceeded", "failed"}:
-            span.set_status(StatusCode.ERROR)
-        return result
+    try:
+        with run_observation(tenant_id, run_id, "supervisor.execute") as span:
+            result = await _execute_graph(tenant_id, run_id, message)
+            outcome = (
+                "awaiting_approval"
+                if result.get("__interrupt__")
+                else str(result.get("status", "failed"))
+            )
+            span.set_attribute("clos.outcome", outcome)
+            if outcome in {"budget_exceeded", "failed"}:
+                span.set_status(StatusCode.ERROR)
+            return result
+    finally:
+        await asyncio.to_thread(flush_observations)
 
 
 async def _execute_graph(tenant_id: UUID, run_id: UUID, message: str) -> dict[str, object]:
@@ -91,17 +94,20 @@ class CeleryRunResumer:
 
 
 async def _resume(tenant_id: UUID, run_id: UUID, decision: dict[str, object]) -> dict[str, object]:
-    with run_observation(tenant_id, run_id, "supervisor.resume") as span:
-        result = await _resume_graph(tenant_id, run_id, decision)
-        outcome = (
-            "awaiting_approval"
-            if result.get("__interrupt__")
-            else str(result.get("status", "failed"))
-        )
-        span.set_attribute("clos.outcome", outcome)
-        if outcome in {"budget_exceeded", "failed"}:
-            span.set_status(StatusCode.ERROR)
-        return result
+    try:
+        with run_observation(tenant_id, run_id, "supervisor.resume") as span:
+            result = await _resume_graph(tenant_id, run_id, decision)
+            outcome = (
+                "awaiting_approval"
+                if result.get("__interrupt__")
+                else str(result.get("status", "failed"))
+            )
+            span.set_attribute("clos.outcome", outcome)
+            if outcome in {"budget_exceeded", "failed"}:
+                span.set_status(StatusCode.ERROR)
+            return result
+    finally:
+        await asyncio.to_thread(flush_observations)
 
 
 async def _resume_graph(

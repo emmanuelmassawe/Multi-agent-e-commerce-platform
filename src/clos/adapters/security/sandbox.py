@@ -7,6 +7,24 @@ from uuid import uuid4
 
 IMAGE = "python@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89"
 MAX_BYTES = 16384
+WATCHDOG = """
+import subprocess
+import sys
+
+try:
+    result = subprocess.run(
+        [sys.executable, "-I", "-B", "-c", sys.argv[2]],
+        input=sys.stdin.buffer.read(),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        timeout=int(sys.argv[1]),
+        check=False,
+    )
+except subprocess.TimeoutExpired:
+    raise SystemExit(124) from None
+sys.stdout.buffer.write(result.stdout)
+raise SystemExit(result.returncode)
+"""
 
 
 class SandboxError(RuntimeError):
@@ -88,15 +106,12 @@ class DockerSandbox:
                 "--log-driver",
                 "none",
                 IMAGE,
-                "/bin/busybox",
-                "timeout",
-                "-s",
-                "KILL",
-                str(seconds),
                 "python",
                 "-I",
                 "-B",
                 "-c",
+                WATCHDOG,
+                str(seconds),
                 source,
                 timeout=30,
             )
@@ -107,6 +122,8 @@ class DockerSandbox:
                     "start", "--attach", "--interactive", name, stdin=data, timeout=15 + seconds
                 )
             except _DockerExit as exc:
+                if exc.code == 124:
+                    raise SandboxError("Sandbox deadline exceeded") from None
                 if exc.code != 137:
                     raise
                 output = b""

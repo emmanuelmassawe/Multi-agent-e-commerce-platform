@@ -8,6 +8,7 @@ from uuid import uuid4
 import pytest
 from fastapi.testclient import TestClient
 from prometheus_client.parser import text_string_to_metric_families
+from prometheus_client.samples import Sample
 from pydantic import SecretStr
 from sqlalchemy import delete
 
@@ -93,10 +94,12 @@ def test_scrape_uses_durable_outcomes_and_distinguishes_unknown_cost(
                     if s.labels.get("tenant") == str(tenant)
                 ]
 
-                def values(name: str, **labels: str) -> list[float]:
+                def values(
+                    name: str, *, observed: list[Sample] = samples, **labels: str
+                ) -> list[float]:
                     return [
                         s.value
-                        for s in samples
+                        for s in observed
                         if s.name == name and labels.items() <= s.labels.items()
                     ]
 
