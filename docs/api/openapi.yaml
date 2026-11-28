@@ -7,12 +7,127 @@ tags:
   - name: Approvals
   - name: Authentication
   - name: Delivery
+  - name: Dashboard
   - name: Health
   - name: Memory
   - name: Runs
 servers:
   - url: /v1
 paths:
+  /dashboard/overview:
+    get:
+      tags: [Dashboard]
+      operationId: getDashboardOverview
+      summary: Read tenant operational counts
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Current tenant counts
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [active_runs, pending_approvals, open_shipments, delayed_shipments, stockouts]
+                properties:
+                  active_runs: { type: integer, minimum: 0 }
+                  pending_approvals: { type: integer, minimum: 0 }
+                  open_shipments: { type: integer, minimum: 0 }
+                  delayed_shipments: { type: integer, minimum: 0 }
+                  stockouts: { type: integer, minimum: 0 }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /shipments:
+    get:
+      tags: [Dashboard]
+      operationId: listShipments
+      summary: List tenant shipments
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/PageLimit' }
+        - { $ref: '#/components/parameters/PageCursor' }
+      responses:
+        '200':
+          description: Shipment page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: '#/components/schemas/CursorPage' }
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/DashboardShipment' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /inventory/alerts:
+    get:
+      tags: [Dashboard]
+      operationId: listInventoryAlerts
+      summary: List stock positions without available units
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/PageLimit' }
+        - { $ref: '#/components/parameters/PageCursor' }
+      responses:
+        '200':
+          description: Inventory alert page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: '#/components/schemas/CursorPage' }
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/DashboardInventoryAlert' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /pricing/recommendations:
+    get:
+      tags: [Dashboard]
+      operationId: listPriceRecommendations
+      summary: List recorded price action proposals
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/PageLimit' }
+        - { $ref: '#/components/parameters/PageCursor' }
+      responses:
+        '200':
+          description: Price review page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: '#/components/schemas/CursorPage' }
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/DashboardPriceReview' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /conversations:
+    get:
+      tags: [Dashboard]
+      operationId: listConversations
+      summary: List tenant customer conversations
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/PageLimit' }
+        - { $ref: '#/components/parameters/PageCursor' }
+      responses:
+        '200':
+          description: Conversation page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: '#/components/schemas/CursorPage' }
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/DashboardConversation' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /runs:
     post:
       tags: [Runs]
@@ -501,6 +616,14 @@ components:
       scheme: bearer
       bearerFormat: JWT or CLOS API key
   parameters:
+    PageLimit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+    PageCursor:
+      name: cursor
+      in: query
+      schema: { type: string, format: uuid }
     ApprovalId:
       name: approval_id
       in: path
@@ -556,6 +679,52 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
   schemas:
+    CursorPage:
+      type: object
+      required: [items, next_cursor]
+      properties:
+        items: { type: array, items: {} }
+        next_cursor: { type: [string, 'null'], format: uuid }
+    DashboardShipment:
+      type: object
+      required: [shipment_id, order_id, order_reference, carrier, tracking_number, status, promised_at, delayed]
+      properties:
+        shipment_id: { type: string, format: uuid }
+        order_id: { type: string, format: uuid }
+        order_reference: { type: [string, 'null'] }
+        carrier: { type: [string, 'null'] }
+        tracking_number: { type: [string, 'null'] }
+        status: { type: string }
+        promised_at: { type: [string, 'null'], format: date-time }
+        delayed: { type: boolean }
+    DashboardInventoryAlert:
+      type: object
+      required: [inventory_item_id, sku, product_name, warehouse, quantity, reserved_quantity, available_quantity]
+      properties:
+        inventory_item_id: { type: string, format: uuid }
+        sku: { type: string }
+        product_name: { type: string }
+        warehouse: { type: string }
+        quantity: { type: integer }
+        reserved_quantity: { type: integer }
+        available_quantity: { type: integer }
+    DashboardPriceReview:
+      type: object
+      required: [approval_id, run_id, action, status, created_at]
+      properties:
+        approval_id: { type: string, format: uuid }
+        run_id: { type: string, format: uuid }
+        action: { type: string }
+        status: { type: string }
+        created_at: { type: string, format: date-time }
+    DashboardConversation:
+      type: object
+      required: [conversation_id, customer_name, status, updated_at]
+      properties:
+        conversation_id: { type: string, format: uuid }
+        customer_name: { type: string }
+        status: { type: string }
+        updated_at: { type: string, format: date-time }
     ApprovalRequest:
       type: object
       required: [approval_id, run_id, action, risk_level, status, context, expires_at, created_at]

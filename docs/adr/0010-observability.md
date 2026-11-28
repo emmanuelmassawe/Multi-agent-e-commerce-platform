@@ -27,6 +27,8 @@ A run UUID is the trace ID across queue delivery, retries and approval resumes.
 Collect retained run, token and approval metrics from tenant-scoped PostgreSQL aggregates.
 Collect short-lived tool attempts and business outcomes with the Prometheus client.
 Restrict tenant-labelled metrics to the operational scrape credential.
+Pin Langfuse web and worker to the same release. Their migrations and ingestion schema
+must advance together.
 
 ## Consequences
 

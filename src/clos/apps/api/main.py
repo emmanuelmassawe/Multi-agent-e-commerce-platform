@@ -19,6 +19,7 @@ from clos.adapters.quota import RedisRateLimit
 from clos.application.auth import AuthenticationError, AuthorizationError
 from clos.apps.api.approval_routes import router as approval_router
 from clos.apps.api.auth_routes import router as auth_router
+from clos.apps.api.dashboard_routes import router as dashboard_router
 from clos.apps.api.delivery_routes import router as delivery_router
 from clos.apps.api.memory_metrics import router as metrics_router
 from clos.apps.api.memory_routes import router as memory_router
@@ -49,6 +50,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="CLOS API", version="0.1.0", lifespan=lifespan)
 app.include_router(auth_router)
+app.include_router(dashboard_router)
 app.include_router(approval_router)
 app.include_router(memory_router)
 app.include_router(metrics_router)
