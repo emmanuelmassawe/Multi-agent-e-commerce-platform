@@ -10,6 +10,8 @@ type Shipment = { shipment_id: string; order_reference: string | null; carrier: 
 type Alert = { inventory_item_id: string; product_name: string; sku: string; warehouse: string; quantity: number; reserved_quantity: number; available_quantity: number };
 type Price = { approval_id: string; run_id: string; action: string; status: string; created_at: string };
 type Conversation = { conversation_id: string; customer_name: string; status: string; updated_at: string };
+type Message = { message_id: string; direction: string; body: string; created_at: string };
+type Settings = { kill_switch_active: boolean; global_stop_active: boolean; autonomy: Record<string, string> };
 type Tab = "overview" | "shipments" | "inventory" | "pricing" | "approvals" | "runs" | "conversations" | "settings";
 const tabs: { id: Tab; label: string }[] = [
   { id: "overview", label: "Overview" }, { id: "shipments", label: "Shipments" },
@@ -41,6 +43,9 @@ export default function Home() {
   const [alerts, setAlerts] = useState<Alert[]>([]);
   const [prices, setPrices] = useState<Price[]>([]);
   const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [conversationId, setConversationId] = useState("");
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [tenantSettings, setTenantSettings] = useState<Settings | null>(null);
   const [runId, setRunId] = useState("");
   const [message, setMessage] = useState("");
   const [runStatus, setRunStatus] = useState("");
@@ -51,6 +56,7 @@ export default function Home() {
       api<Overview>("dashboard/overview"), api<Page<Approval>>("approvals?status=pending"),
       api<Page<Shipment>>("shipments"), api<Page<Alert>>("inventory/alerts"),
       api<Page<Price>>("pricing/recommendations"), api<Page<Conversation>>("conversations"),
+      api<Settings>("settings"),
     ] as const);
     if (results[0].status === "fulfilled") setOverview(results[0].value);
     if (results[1].status === "fulfilled") setApprovals(results[1].value.items);
@@ -58,6 +64,7 @@ export default function Home() {
     if (results[3].status === "fulfilled") setAlerts(results[3].value.items);
     if (results[4].status === "fulfilled") setPrices(results[4].value.items);
     if (results[5].status === "fulfilled") setConversations(results[5].value.items);
+    if (results[6].status === "fulfilled") setTenantSettings(results[6].value);
     const failed = results.find((result) => result.status === "rejected");
     if (failed?.status === "rejected") setError(String(failed.reason));
     else setError("");
@@ -102,6 +109,12 @@ export default function Home() {
     })();
     return () => controller.abort();
   }, [runId, profile]);
+  useEffect(() => {
+    if (!conversationId || !profile) return;
+    api<Page<Message>>(`conversations/${conversationId}/messages`)
+      .then((result) => setMessages(result.items))
+      .catch((cause) => setError(String(cause)));
+  }, [conversationId, profile]);
 
   async function login(form: FormData) {
     setBusy(true); setError("");
@@ -141,6 +154,22 @@ export default function Home() {
       setRunId(receipt.run_id); setRunStatus("queued"); setMessage(""); setTab("runs");
     } catch (cause) { setError(String(cause)); } finally { setBusy(false); }
   }
+  async function stopTenant(enabled: boolean) {
+    if (!window.confirm(enabled ? "Stop all agent runs and scheduled work for this tenant?" : "Resume agent runs and scheduled work for this tenant?")) return;
+    setBusy(true);
+    try {
+      setTenantSettings(await api<Settings>("settings/kill-switch", { method: "POST", body: JSON.stringify({ enabled }) }));
+      await load();
+    } catch (cause) { setError(String(cause)); } finally { setBusy(false); }
+  }
+  async function setAutonomy(agent_name: string, mode: string) {
+    if (!window.confirm(`Set ${agent_name} autonomy to ${mode}?`)) return;
+    setBusy(true);
+    try {
+      setTenantSettings(await api<Settings>("settings/autonomy-changes", { method: "POST", body: JSON.stringify({ agent_name, mode }) }));
+      await load();
+    } catch (cause) { setError(String(cause)); } finally { setBusy(false); }
+  }
 
   if (!ready) return <main className="center">Loading CLOS…</main>;
   if (!profile) return <main className="login-shell"><div className="login-brand"><span className="brand-mark">C</span><strong>CLOS</strong><p>Commerce and logistics, in one place.</p></div>
@@ -171,7 +200,7 @@ export default function Home() {
     {tab === "pricing" && <section className="panel"><p className="section-description">Recorded price proposals. Price changes require the approval workflow.</p><div className="table-wrap"><table><thead><tr><th>Action</th><th>Run</th><th>Status</th><th>Created</th></tr></thead><tbody>{prices.map((item) => <tr key={item.approval_id}><td>{item.action}</td><td><button className="text-button" onClick={() => { setRunId(item.run_id); setTab("runs"); }}>{item.run_id.slice(0, 8)}…</button></td><td><span className="pill">{item.status}</span></td><td>{when(item.created_at)}</td></tr>)}</tbody></table></div>{!prices.length && <Empty>No recorded price proposals.</Empty>}</section>}
     {tab === "approvals" && <section className="panel"><p className="section-description">Review high-risk actions before paused runs resume.</p>{approvals.map((item) => <article className="approval-card" key={item.approval_id}><div><p className="eyebrow">HIGH-RISK ACTION</p><h2>{item.action}</h2><p className="muted">Run {item.run_id} · Expires {when(item.expires_at)}</p><details><summary>Proposed input</summary><pre>{JSON.stringify(item.context.tool_input ?? item.context, null, 2)}</pre></details></div>{canApprove && <div className="actions"><button className="primary" disabled={busy} onClick={() => void decide(item, "approve")}>Approve</button><button className="secondary" disabled={busy} onClick={() => void decide(item, "edit")}>Edit & approve</button><button className="danger-button" disabled={busy} onClick={() => void decide(item, "reject")}>Reject</button></div>}</article>)}{!approvals.length && <Empty>Inbox clear. No pending approvals.</Empty>}</section>}
     {tab === "runs" && <section className="panel"><p className="section-description">Start a supervised run or follow its persisted event stream.</p><div className="run-form"><label>Message<textarea value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Ask about inventory, pricing, logistics or support" /></label><button className="primary" disabled={busy || !message.trim()} onClick={() => void startRun()}>Start run</button></div><div className="trace-head"><label>Run ID<input value={runId} onChange={(event) => setRunId(event.target.value.trim())} placeholder="Paste a run UUID" /></label><span className="pill">{runStatus || "Waiting"}</span></div><div className="trace" aria-live="polite">{events.length ? events.map((event, index) => <p key={index}>{event}</p>) : <Empty>Events appear here when a run is selected.</Empty>}</div></section>}
-    {tab === "conversations" && <section className="panel"><p className="section-description">Tenant customer conversations.</p><div className="table-wrap"><table><thead><tr><th>Customer</th><th>Status</th><th>Last updated</th></tr></thead><tbody>{conversations.map((item) => <tr key={item.conversation_id}><td>{item.customer_name}</td><td><span className="pill">{item.status}</span></td><td>{when(item.updated_at)}</td></tr>)}</tbody></table></div>{!conversations.length && <Empty>No conversations recorded yet.</Empty>}</section>}
-    {tab === "settings" && <section className="panel"><h2>Workspace settings</h2><div className="setting-row"><div><strong>Current tenant</strong><p>{profile.tenant_id}</p></div><button className="secondary" onClick={() => void logout()}>Switch tenant</button></div><div className="setting-row"><div><strong>Autonomy and emergency stop</strong><p>Audited controls will appear when the settings API is available.</p></div><span className="pill">Unavailable</span></div><div className="setting-row"><div><strong>Budgets, rules and integrations</strong><p>Managed through operator configuration for now.</p></div></div></section>}
+    {tab === "conversations" && <section className="panel"><p className="section-description">Tenant customer conversations. Select a customer to read the message history.</p><div className="table-wrap"><table><thead><tr><th>Customer</th><th>Status</th><th>Last updated</th></tr></thead><tbody>{conversations.map((item) => <tr key={item.conversation_id}><td><button className="text-button" onClick={() => { setConversationId(item.conversation_id); setMessages([]); }}>{item.customer_name}</button></td><td><span className="pill">{item.status}</span></td><td>{when(item.updated_at)}</td></tr>)}</tbody></table></div>{!conversations.length && <Empty>No conversations recorded yet.</Empty>}{conversationId && <div className="messages"><h2>Conversation history</h2>{messages.length ? messages.map((item) => <article className="message" key={item.message_id}><div><strong>{item.direction}</strong><span>{when(item.created_at)}</span></div><p>{item.body}</p></article>) : <Empty>No messages recorded in this conversation.</Empty>}</div>}</section>}
+    {tab === "settings" && <section className="panel"><h2>Workspace settings</h2><div className="setting-row"><div><strong>Current tenant</strong><p>{profile.tenant_id}</p></div><button className="secondary" onClick={() => void logout()}>Switch tenant</button></div><div className="setting-row"><div><strong>Emergency stop</strong><p>Stops new runs and scheduled work. Running graphs cancel at the next node checkpoint.</p>{tenantSettings?.global_stop_active && <p>Global operator stop is active.</p>}</div><button className={tenantSettings?.kill_switch_active ? "secondary" : "danger-button"} disabled={busy || profile.role !== "owner"} onClick={() => void stopTenant(!tenantSettings?.kill_switch_active)}>{tenantSettings?.kill_switch_active ? "Resume tenant" : "Stop tenant"}</button></div>{Object.entries(tenantSettings?.autonomy ?? {}).map(([agent, mode]) => <div className="setting-row" key={agent}><div><strong>{agent} agent</strong><p>Current mode: {mode}</p></div><label>Autonomy mode<select aria-label={`${agent} autonomy mode`} value={mode} disabled={busy || profile.role !== "owner"} onChange={(event) => void setAutonomy(agent, event.target.value)}>{["off", "shadow", "assisted", "autonomous"].map((option) => <option key={option} value={option}>{option}</option>)}</select></label></div>)}<div className="setting-row"><div><strong>Budgets, rules and integrations</strong><p>Managed through operator configuration for now.</p></div></div></section>}
   </main></div>;
 }

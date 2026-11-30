@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
 from sqlalchemy import func, select
 
@@ -18,6 +18,7 @@ from clos.adapters.db.models import (
     Conversation,
     Customer,
     InventoryItem,
+    Message,
     Order,
     Product,
     Shipment,
@@ -74,6 +75,13 @@ class ConversationItem(BaseModel):
     customer_name: str
     status: str
     updated_at: datetime
+
+
+class MessageItem(BaseModel):
+    message_id: UUID
+    direction: str
+    body: str
+    created_at: datetime
 
 
 class Page[T](BaseModel):
@@ -301,3 +309,52 @@ async def conversations(
         for row, name in rows
     ]
     return page(items, limit, "conversation_id")
+
+
+@router.get(
+    "/conversations/{conversation_id}/messages",
+    response_model=Page[MessageItem],
+    operation_id="listConversationMessages",
+)
+async def conversation_messages(
+    conversation_id: UUID,
+    principal: Auth,
+    request: Request,
+    limit: int = Query(default=50, ge=1, le=100),
+    cursor: UUID | None = None,
+) -> Page[MessageItem]:
+    require(principal, "read")
+    tenant = principal.tenant_id
+    async with tenant_session(factory(request), tenant) as db:
+        exists = await db.scalar(
+            select(Conversation.id).where(
+                Conversation.id == conversation_id, Conversation.tenant_id == tenant
+            )
+        )
+        if not exists:
+            raise HTTPException(status_code=404, detail="Conversation not found")
+        query = (
+            select(Message)
+            .where(
+                Message.tenant_id == tenant,
+                Message.conversation_id == conversation_id,
+            )
+            .order_by(Message.id)
+            .limit(limit + 1)
+        )
+        if cursor:
+            query = query.where(Message.id > cursor)
+        rows = (await db.scalars(query)).all()
+    return page(
+        [
+            MessageItem(
+                message_id=row.id,
+                direction=row.direction,
+                body=row.body,
+                created_at=row.created_at,
+            )
+            for row in rows
+        ],
+        limit,
+        "message_id",
+    )

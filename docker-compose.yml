@@ -6,6 +6,18 @@ x-tracing: &tracing
   METRICS_TOKEN_FILE: /run/clos-metrics/scrape-token
 
 services:
+  web:
+    build: ./apps/web
+    environment:
+      CLOS_API_URL: http://api:8000
+    ports: ["127.0.0.1:3100:3000"]
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
   api:
     build: .
     volumes: ["runtime_metrics:/run/clos-metrics"]

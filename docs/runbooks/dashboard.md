@@ -1,0 +1,11 @@
+# Merchant dashboard (Phase 9)
+
+Start the local stack with `docker compose up -d --build --wait`. Apply the PostgreSQL migrations and checkpoint setup described in [local database setup](local-database.md) before accepting merchant runs. Open `http://127.0.0.1:3100`. The web container connects to `http://api:8000` internally; for a host-run dashboard set `CLOS_API_URL=http://127.0.0.1:8000` and run `npm ci` then `npm run dev -- --port 3100` from `apps/web`.
+
+Sign in with the tenant slug, owner email and password created through the controlled seed command. The Next.js server stores access and refresh tokens in HTTP-only same-site cookies and proxies only the dashboard's listed API routes. The browser never receives the token response. Switching tenants signs out and requires signing in to the other tenant.
+
+The overview and lists read tenant-scoped PostgreSQL records. Shipments use a table because no carrier coordinates are stored. Inventory alerts mean available quantity is zero or lower; merchant low-stock thresholds are not configured yet. Price proposals come from persisted price action approvals. Conversation history is read-only. The UI shows the first 50 records per list; the API supports cursor pagination.
+
+Owners can activate the tenant emergency stop and change each agent's autonomy mode. Every change requires an explicit confirmation and an idempotency key, and the API writes an audit record. A tenant stop blocks new run admission and scheduled integration jobs. Running graphs check the stop before each node. A global operator stop remains separate: set the `clos:pause:global` Redis key during an incident and clear it only through the operator runbook; tenant owners cannot override it. Redis persistence and reconciliation of stop state after restart need production-hardening work.
+
+Run `npm run build` and `npm run test:e2e` from `apps/web`. On Windows, if Playwright's dev-server teardown stalls, start Next.js on port 3100 in a separate process and set `PLAYWRIGHT_EXTERNAL_SERVER=1` for the test command. The end-to-end fixture mocks the API and checks login, approve/reject and tenant stop UI; PostgreSQL integration tests verify tenant isolation and audit behavior.

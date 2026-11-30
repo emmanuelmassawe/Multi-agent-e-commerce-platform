@@ -11,12 +11,83 @@ tags:
   - name: Health
   - name: Memory
   - name: Runs
+  - name: Settings
 servers:
   - url: /v1
 paths:
+  /settings:
+    get:
+      tags: [Settings]
+      description: Return the authenticated tenant's autonomy modes and current emergency stop flags.
+      operationId: getTenantSettings
+      summary: Read tenant autonomy and stop state
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Current settings for the authenticated tenant
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TenantSettings' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /settings/kill-switch:
+    post:
+      tags: [Settings]
+      operationId: setTenantKillSwitch
+      summary: Activate or deactivate the tenant emergency stop
+      description: Owner only. An active global operator stop cannot be overridden.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled]
+              properties:
+                enabled: { type: boolean }
+      responses:
+        '200':
+          description: Current tenant stop state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TenantSettings' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /settings/autonomy-changes:
+    post:
+      tags: [Settings]
+      operationId: changeAgentAutonomy
+      summary: Change one agent autonomy mode
+      description: Owner only. Every change is recorded in the tenant audit log.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [agent_name, mode]
+              properties:
+                agent_name: { type: string, enum: [inventory, pricing, logistics, support] }
+                mode: { type: string, enum: [off, shadow, assisted, autonomous] }
+      responses:
+        '200':
+          description: Current tenant settings
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TenantSettings' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
   /dashboard/overview:
     get:
       tags: [Dashboard]
+      description: Count active runs, approvals, shipments and stockouts using tenant-scoped records.
       operationId: getDashboardOverview
       summary: Read tenant operational counts
       security: [{ bearerAuth: [] }]
@@ -39,6 +110,7 @@ paths:
   /shipments:
     get:
       tags: [Dashboard]
+      description: Return a cursor page of shipments with carrier and promised-delivery details.
       operationId: listShipments
       summary: List tenant shipments
       security: [{ bearerAuth: [] }]
@@ -62,6 +134,7 @@ paths:
   /inventory/alerts:
     get:
       tags: [Dashboard]
+      description: Return positions whose on-hand quantity does not exceed reserved quantity.
       operationId: listInventoryAlerts
       summary: List stock positions without available units
       security: [{ bearerAuth: [] }]
@@ -85,6 +158,7 @@ paths:
   /pricing/recommendations:
     get:
       tags: [Dashboard]
+      description: Return recorded price action approvals without calculating a new price.
       operationId: listPriceRecommendations
       summary: List recorded price action proposals
       security: [{ bearerAuth: [] }]
@@ -108,6 +182,7 @@ paths:
   /conversations:
     get:
       tags: [Dashboard]
+      description: Return a cursor page of conversations in the authenticated tenant.
       operationId: listConversations
       summary: List tenant customer conversations
       security: [{ bearerAuth: [] }]
@@ -128,6 +203,35 @@ paths:
                         type: array
                         items: { $ref: '#/components/schemas/DashboardConversation' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+  /conversations/{conversation_id}/messages:
+    get:
+      tags: [Dashboard]
+      description: Read message history only when the conversation belongs to the authenticated tenant.
+      operationId: listConversationMessages
+      summary: Read tenant conversation messages
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: conversation_id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - { $ref: '#/components/parameters/PageLimit' }
+        - { $ref: '#/components/parameters/PageCursor' }
+      responses:
+        '200':
+          description: Message page
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: '#/components/schemas/CursorPage' }
+                  - type: object
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/DashboardMessage' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /runs:
     post:
       tags: [Runs]
@@ -679,6 +783,20 @@ components:
         application/problem+json:
           schema: { $ref: '#/components/schemas/Problem' }
   schemas:
+    TenantSettings:
+      type: object
+      required: [kill_switch_active, global_stop_active, autonomy]
+      properties:
+        kill_switch_active: { type: boolean }
+        global_stop_active: { type: boolean }
+        autonomy:
+          type: object
+          required: [inventory, pricing, logistics, support]
+          properties:
+            inventory: { type: string, enum: [off, shadow, assisted, autonomous] }
+            pricing: { type: string, enum: [off, shadow, assisted, autonomous] }
+            logistics: { type: string, enum: [off, shadow, assisted, autonomous] }
+            support: { type: string, enum: [off, shadow, assisted, autonomous] }
     CursorPage:
       type: object
       required: [items, next_cursor]
@@ -725,6 +843,14 @@ components:
         customer_name: { type: string }
         status: { type: string }
         updated_at: { type: string, format: date-time }
+    DashboardMessage:
+      type: object
+      required: [message_id, direction, body, created_at]
+      properties:
+        message_id: { type: string, format: uuid }
+        direction: { type: string }
+        body: { type: string }
+        created_at: { type: string, format: date-time }
     ApprovalRequest:
       type: object
       required: [approval_id, run_id, action, risk_level, status, context, expires_at, created_at]

@@ -7,6 +7,7 @@ from uuid import UUID
 
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from opentelemetry.trace import StatusCode
+from redis.exceptions import RedisError
 from sqlalchemy.engine import make_url
 
 from clos.adapters.db.agent_runs import SQLAgentRunRepository
@@ -14,6 +15,7 @@ from clos.adapters.db.approvals import SQLApprovalWorkflow
 from clos.adapters.db.delivery import Journal
 from clos.adapters.db.run_snapshots import runners
 from clos.adapters.db.session import make_session_factory
+from clos.adapters.delivery_control import DeliveryPaused, check_active
 from clos.adapters.llm.factory import build_worker_llm
 from clos.adapters.notifications import AuditStreamNotifier
 from clos.agents.supervisor.graph import build_supervisor_graph, checkpoint_config
@@ -27,6 +29,14 @@ from clos.telemetry import flush_observations, run_observation
 
 def _psycopg_url(url: str) -> str:
     return make_url(url).set(drivername="postgresql").render_as_string(hide_password=False)
+
+
+async def _is_stopped(tenant_id: UUID) -> bool:
+    try:
+        await check_active(tenant_id)
+    except (DeliveryPaused, RedisError):
+        return True
+    return False
 
 
 async def _execute(tenant_id: UUID, run_id: UUID, message: str) -> dict[str, object]:
@@ -56,7 +66,9 @@ async def _execute_graph(tenant_id: UUID, run_id: UUID, message: str) -> dict[st
         async with AsyncPostgresSaver.from_conn_string(
             _psycopg_url(settings.database_url)
         ) as saver:
-            graph = build_supervisor_graph(llm, checkpointer=saver, agent_runners=runners(factory))
+            graph = build_supervisor_graph(
+                llm, checkpointer=saver, agent_runners=runners(factory), is_stopped=_is_stopped
+            )
             snapshot = await graph.aget_state(checkpoint_config(tenant_id, run_id))
             saved = None
             if snapshot.values and (not snapshot.next or snapshot.interrupts):
@@ -122,7 +134,9 @@ async def _resume_graph(
         async with AsyncPostgresSaver.from_conn_string(
             _psycopg_url(settings.database_url)
         ) as saver:
-            graph = build_supervisor_graph(llm, checkpointer=saver, agent_runners=runners(factory))
+            graph = build_supervisor_graph(
+                llm, checkpointer=saver, agent_runners=runners(factory), is_stopped=_is_stopped
+            )
             return await execute_supervisor_run(
                 graph,
                 SQLAgentRunRepository(factory),

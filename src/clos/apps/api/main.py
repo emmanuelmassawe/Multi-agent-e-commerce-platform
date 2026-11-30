@@ -23,6 +23,7 @@ from clos.apps.api.dashboard_routes import router as dashboard_router
 from clos.apps.api.delivery_routes import router as delivery_router
 from clos.apps.api.memory_metrics import router as metrics_router
 from clos.apps.api.memory_routes import router as memory_router
+from clos.apps.api.settings_routes import router as settings_router
 from clos.config import settings
 from clos.logging import configure_logging
 from clos.telemetry import observation
@@ -37,6 +38,7 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         redis, settings.tenant_requests_per_minute, settings.user_requests_per_minute
     )
     factory: async_sessionmaker[AsyncSession] | None = None
+    application.state.session_factory = None
     if settings.database_url is not None:
         factory = make_session_factory(settings.database_url)
         application.state.session_factory = factory
@@ -46,11 +48,13 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         await redis.aclose()
         if factory is not None:
             await factory.kw["bind"].dispose()
+        application.state.session_factory = None
 
 
 app = FastAPI(title="CLOS API", version="0.1.0", lifespan=lifespan)
 app.include_router(auth_router)
 app.include_router(dashboard_router)
+app.include_router(settings_router)
 app.include_router(approval_router)
 app.include_router(memory_router)
 app.include_router(metrics_router)

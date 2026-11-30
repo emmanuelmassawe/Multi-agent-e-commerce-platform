@@ -82,3 +82,7 @@ The owner's templates do not define approved discounts, refunds or topic excepti
 The owner supplied no production alert thresholds, billing rates or evaluation corpus. Alert windows
 are initial operator settings. Evaluation uses synthetic cases and requires every deterministic
 case to pass. Provider costs are recorded only when reported. Live Gemini judging is opt-in.
+
+## Phase 9 dashboard
+
+The owner's templates still have no carrier coordinates, low-stock thresholds, cost basis, budget policy or integration credentials. The dashboard shows shipment status in a table, stock positions with zero or fewer available units, and persisted price action approvals. It does not calculate or invent map locations, low-stock thresholds or new prices. Tenant switching requires a fresh login because issued tokens are tenant-scoped and no cross-tenant membership endpoint exists. Budget, business-rule and integration configuration remains operator-managed. The owner-only tenant stop uses the existing Redis pause key and is audited in PostgreSQL; a distinct platform operator identity is needed before exposing the global stop in the merchant dashboard.

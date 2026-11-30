@@ -1,5 +1,31 @@
 # Key sequences
 
+## Dashboard approval and tenant stop
+
+```mermaid
+sequenceDiagram
+  actor H as Merchant owner
+  participant W as Next.js dashboard
+  participant API as FastAPI
+  participant DB as PostgreSQL
+  participant R as Redis control
+  H->>W: sign in with tenant slug
+  W->>API: POST /v1/auth/token
+  W-->>H: HTTP-only session cookies
+  H->>W: open approval inbox
+  W->>API: GET /v1/approvals with bearer token
+  API->>DB: tenant-scoped approval query
+  H->>W: approve or reject
+  W->>API: decision with Idempotency-Key
+  API->>DB: audit decision and queue resume
+  H->>W: activate tenant stop
+  W->>API: POST /v1/settings/kill-switch
+  API->>R: set tenant pause key
+  API->>DB: audit operator action
+  Note over API,R: New admissions and scheduled work stop immediately
+  Note over R,DB: Running graphs check the stop at each node
+```
+
 ## Run lifecycle
 
 ```mermaid

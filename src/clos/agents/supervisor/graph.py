@@ -4,6 +4,7 @@ import asyncio
 import json
 import operator
 import time
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Annotated, Any, Literal, NotRequired, TypedDict
 from uuid import UUID
@@ -93,6 +94,7 @@ def build_supervisor_graph(
     checkpointer: BaseCheckpointSaver[Any] | None = None,
     interrupt_after: list[str] | None = None,
     agent_runners: dict[str, AgentRunner] | None = None,
+    is_stopped: Callable[[UUID], Awaitable[bool]] | None = None,
 ) -> Any:
     """Create a supervisor graph; independently routed agents fan out in parallel."""
     llm = ObservedLLM(llm)
@@ -102,6 +104,8 @@ def build_supervisor_graph(
 
     async def classify(state: SupervisorState) -> dict[str, object]:
         await emit("node_started", node="classify")
+        if is_stopped and await is_stopped(UUID(state["tenant_id"])):
+            return {"status": "cancelled", "response": "Run stopped by operator.", "steps": 1}
         started_at = state.get("started_at", time.time())
         elapsed = time.time() - started_at
         if elapsed >= budget.max_wall_seconds:
@@ -187,7 +191,7 @@ def build_supervisor_graph(
         }
 
     def route(state: SupervisorState) -> str | list[Send]:
-        if state.get("status") in {"budget_exceeded", "failed"}:
+        if state.get("status") in {"budget_exceeded", "failed", "cancelled"}:
             return "stop"
         return [
             Send(
@@ -210,6 +214,11 @@ def build_supervisor_graph(
         ]
 
     async def dispatch(state: DispatchState) -> dict[str, object]:
+        if is_stopped and await is_stopped(UUID(state["tenant_id"])):
+            return {
+                "agent_results": [{"agent": state["agent"], "summary": "Stopped by operator."}],
+                "steps": 1,
+            }
         with observation("agent." + state["agent"], "agent"):
             return await dispatch_agent(state)
 
@@ -242,6 +251,8 @@ def build_supervisor_graph(
         }
 
     async def aggregate(state: SupervisorState) -> dict[str, object]:
+        if is_stopped and await is_stopped(UUID(state["tenant_id"])):
+            return {"status": "cancelled", "response": "Run stopped by operator.", "steps": 1}
         await emit("node_started", node="aggregate")
         started_at = state.get("started_at", time.monotonic())
         elapsed = time.time() - started_at
