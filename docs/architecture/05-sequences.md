@@ -24,6 +24,7 @@ sequenceDiagram
   API->>DB: audit operator action
   Note over API,R: New admissions and scheduled work stop immediately
   Note over R,DB: Running graphs check the stop at each node
+  Note over H,API: Global stop requires the configured platform operator tenant owner
 ```
 
 ## Run lifecycle

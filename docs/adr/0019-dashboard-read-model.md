@@ -1,6 +1,6 @@
 # 0019. Tenant-scoped dashboard read model
 
-- Status: proposed
+- Status: accepted after technical review on 2026-12-01
 - Date: 2026-11-28
 
 ## Context
@@ -27,4 +27,8 @@ Add resource-oriented, read-only dashboard endpoints. Use the authenticated tena
 
 ## Consequences
 
-The API owns KPI definitions and the browser never reads database or Prometheus credentials. Current lists are bounded and will need cursor pagination for larger tenants. Any later source or field change must update the contract and this ADR.
+The API owns KPI definitions and the browser never reads database or Prometheus credentials. The API supports cursor pagination; the first dashboard view loads one bounded page. Any later source or field change must update the contract and this ADR.
+
+## Verification
+
+The PostgreSQL dashboard integration test creates two tenants and confirms overview counts, price proposals and conversation history remain scoped. The Next.js production build and Playwright approval flow pass. Dashboard performance is not measured yet.

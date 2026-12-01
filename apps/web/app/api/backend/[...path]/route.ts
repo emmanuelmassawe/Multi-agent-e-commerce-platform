@@ -19,7 +19,7 @@ const writable = [
   /^runs$/,
   /^approvals\/[0-9a-f-]{36}\/(approve|reject)$/i,
   /^approvals\/[0-9a-f-]{36}$/i,
-  /^settings\/(kill-switch|autonomy-changes)$/,
+  /^settings\/(kill-switch|global-kill-switch|autonomy-changes)$/,
 ];
 
 async function forward(request: NextRequest, path: string[], method: "GET" | "POST" | "PATCH") {

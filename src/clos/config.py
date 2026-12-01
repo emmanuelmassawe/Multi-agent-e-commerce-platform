@@ -39,6 +39,7 @@ class Settings(BaseSettings):
     tenant_requests_per_minute: int = Field(default=240, ge=1)
     user_requests_per_minute: int = Field(default=60, ge=1)
     delivery_max_attempts: int = Field(default=5, ge=1, le=20)
+    platform_operator_tenant_id: UUID | None = None
 
     @field_validator("integrations")
     @classmethod

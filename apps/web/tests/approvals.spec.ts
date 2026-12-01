@@ -27,7 +27,7 @@ test("owner approves and rejects pending actions", async ({ page }) => {
     if (path === "dashboard/overview") return route.fulfill({ json: { active_runs: 1, pending_approvals: pending.length, open_shipments: 0, delayed_shipments: 0, stockouts: 0 } });
     if (path === "settings" || path === "settings/kill-switch") {
       if (path.endsWith("kill-switch")) stopped = (route.request().postDataJSON() as { enabled: boolean }).enabled;
-      return route.fulfill({ json: { kill_switch_active: stopped, global_stop_active: false, autonomy: { inventory: "shadow", pricing: "shadow", logistics: "shadow", support: "shadow" } } });
+      return route.fulfill({ json: { kill_switch_active: stopped, global_stop_active: false, can_manage_global_stop: false, autonomy: { inventory: "shadow", pricing: "shadow", logistics: "shadow", support: "shadow" }, run_budget: { max_tokens: 8000, max_steps: 24, max_tool_calls: 16, max_wall_seconds: 120 }, price_rule_count: 2, integrations: { shopify: true, carrier: false, outbound: false, price_feed: false, tracking_feed: false, inventory_interval_seconds: 300, pricing_interval_seconds: null, logistics_interval_seconds: null } } });
     }
     if (path === "shipments" || path === "inventory/alerts" || path === "pricing/recommendations" || path === "conversations") return route.fulfill({ json: { items: [], next_cursor: null } });
     if (route.request().method() === "POST" && path.startsWith("approvals/")) {
@@ -52,8 +52,13 @@ test("owner approves and rejects pending actions", async ({ page }) => {
   await expect(page.getByText("Inbox clear. No pending approvals.")).toBeVisible();
   expect(decisions).toEqual([`approvals/${first}/approve`, `approvals/${second}/reject`]);
   await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByText("2 tenant rules configured")).toBeVisible();
+  await expect(page.getByText(/shopify: configured/)).toBeVisible();
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Stop tenant" }).click();
   await expect(page.getByRole("button", { name: "Resume tenant" })).toBeVisible();
   expect(stopped).toBe(true);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.getByRole("navigation", { name: "Main navigation" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

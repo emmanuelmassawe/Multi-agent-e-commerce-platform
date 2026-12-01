@@ -29,6 +29,7 @@ services:
       USER_REQUESTS_PER_MINUTE:
       TENANT_REQUESTS_PER_MINUTE:
       DELIVERY_MAX_ATTEMPTS:
+      PLATFORM_OPERATOR_TENANT_ID:
       QDRANT_URL: http://qdrant:6333
       REDIS_URL: redis://redis:6379/0
       APP_ENV: local
@@ -105,7 +106,7 @@ services:
     image: rabbitmq:4.0-management-alpine
     environment: { RABBITMQ_DEFAULT_USER: clos, RABBITMQ_DEFAULT_PASS: clos }
     ports: ["5672:5672", "15672:15672"]
-    healthcheck: { test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"], interval: 10s, timeout: 5s, retries: 10 }
+    healthcheck: { test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"], interval: 10s, timeout: 10s, retries: 15, start_period: 120s }
   langfuse:
     image: docker.langfuse.com/langfuse/langfuse:4.88.0
     environment: &langfuse-env

@@ -56,6 +56,33 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '409': { $ref: '#/components/responses/Conflict' }
+  /settings/global-kill-switch:
+    post:
+      tags: [Settings]
+      operationId: setGlobalKillSwitch
+      summary: Activate or deactivate the platform emergency stop
+      description: Only the owner of the configured platform operator tenant may change this global control.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [enabled]
+              properties:
+                enabled: { type: boolean }
+      responses:
+        '200':
+          description: Current operator stop state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TenantSettings' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
   /settings/autonomy-changes:
     post:
       tags: [Settings]
@@ -785,10 +812,11 @@ components:
   schemas:
     TenantSettings:
       type: object
-      required: [kill_switch_active, global_stop_active, autonomy]
+      required: [kill_switch_active, global_stop_active, can_manage_global_stop, autonomy, run_budget, price_rule_count, integrations]
       properties:
         kill_switch_active: { type: boolean }
         global_stop_active: { type: boolean }
+        can_manage_global_stop: { type: boolean }
         autonomy:
           type: object
           required: [inventory, pricing, logistics, support]
@@ -797,6 +825,29 @@ components:
             pricing: { type: string, enum: [off, shadow, assisted, autonomous] }
             logistics: { type: string, enum: [off, shadow, assisted, autonomous] }
             support: { type: string, enum: [off, shadow, assisted, autonomous] }
+        run_budget:
+          type: object
+          description: Effective per-run defaults; changes require operator configuration.
+          required: [max_tokens, max_steps, max_tool_calls, max_wall_seconds]
+          properties:
+            max_tokens: { type: integer }
+            max_steps: { type: integer }
+            max_tool_calls: { type: integer }
+            max_wall_seconds: { type: number }
+        price_rule_count: { type: integer, description: Number of tenant price rules. }
+        integrations:
+          type: object
+          description: Tenant integration status without destinations or credentials.
+          required: [shopify, carrier, outbound, price_feed, tracking_feed, inventory_interval_seconds, pricing_interval_seconds, logistics_interval_seconds]
+          properties:
+            shopify: { type: boolean }
+            carrier: { type: boolean }
+            outbound: { type: boolean }
+            price_feed: { type: boolean }
+            tracking_feed: { type: boolean }
+            inventory_interval_seconds: { type: [integer, 'null'] }
+            pricing_interval_seconds: { type: [integer, 'null'] }
+            logistics_interval_seconds: { type: [integer, 'null'] }
     CursorPage:
       type: object
       required: [items, next_cursor]

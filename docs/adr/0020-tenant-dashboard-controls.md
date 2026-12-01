@@ -1,6 +1,6 @@
 # 0020. Audited tenant dashboard controls
 
-- Status: proposed
+- Status: accepted after technical review on 2026-12-01
 - Date: 2026-11-30
 
 ## Context
@@ -23,8 +23,12 @@ The existing worker and API already check the Redis pause keys; the existing aut
 
 ## Decision
 
-Use authenticated API commands. Only an owner may change autonomy or the tenant kill switch. Require an idempotency key, serialize changes per tenant, and write an audit record. The dashboard reads current modes and stop state from the API. The global operator stop remains a separate operational control.
+Use authenticated API commands. Only an owner may change autonomy or the tenant kill switch. Require an idempotency key, serialize changes per tenant, and write an audit record. The dashboard reads current modes and stop state from the API. A global stop command is available only to an owner of the explicitly configured platform operator tenant. The API audits that action in the operator tenant; ordinary merchant owners cannot call it.
 
 ## Consequences
 
-Redis availability is required for an emergency stop command. A later production-hardening slice should reconcile a durable stop record with Redis after restarts. Global control requires a separate operator identity and must never be granted to a tenant owner.
+Redis availability is required for an emergency stop command. A later production-hardening slice should reconcile a durable stop record with Redis after restarts. A dedicated operator tenant and owner account must be provisioned before global control is enabled.
+
+## Verification
+
+Integration tests exercise owner-only tenant and global stop commands, idempotent retries, audit rows, and denial to viewer and ordinary merchant owners. A graph test confirms an active stop cancels before an LLM call. Redis restart reconciliation remains unverified.

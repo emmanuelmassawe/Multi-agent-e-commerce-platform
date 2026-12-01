@@ -25,6 +25,7 @@ def test_owner_controls_stop_runs_and_audit_changes(monkeypatch: pytest.MonkeyPa
         pytest.skip("Dedicated PostgreSQL and Redis required")
     monkeypatch.setattr(settings, "database_url", url)
     tenant, owner = uuid4(), uuid4()
+    monkeypatch.setattr(settings, "platform_operator_tenant_id", tenant)
 
     async def setup() -> None:
         factory = make_session_factory(url)
@@ -52,6 +53,7 @@ def test_owner_controls_stop_runs_and_audit_changes(monkeypatch: pytest.MonkeyPa
     async def cleanup() -> None:
         async with Redis.from_url(settings.redis_url) as redis:
             await redis.delete(f"clos:pause:{tenant}")
+            await redis.delete("clos:pause:global")
         factory = make_session_factory(url)
         try:
             async with factory.begin() as db:
@@ -68,6 +70,11 @@ def test_owner_controls_stop_runs_and_audit_changes(monkeypatch: pytest.MonkeyPa
             initial = client.get("/v1/settings")
             assert initial.status_code == 200
             assert initial.json()["autonomy"]["pricing"] == "shadow"
+            assert initial.json()["can_manage_global_stop"] is True
+            assert initial.json()["run_budget"]["max_steps"] == 24
+            assert initial.json()["price_rule_count"] == 0
+            assert initial.json()["integrations"]["shopify"] is False
+            assert "secret" not in initial.text
             headers = {"Idempotency-Key": "stop-once"}
             stopped = client.post(
                 "/v1/settings/kill-switch", json={"enabled": True}, headers=headers
@@ -94,6 +101,16 @@ def test_owner_controls_stop_runs_and_audit_changes(monkeypatch: pytest.MonkeyPa
             )
             assert changed.status_code == 200
             assert changed.json()["autonomy"]["pricing"] == "assisted"
+            global_stop = client.post(
+                "/v1/settings/global-kill-switch",
+                json={"enabled": True},
+                headers={"Idempotency-Key": "global-once"},
+            )
+            assert global_stop.status_code == 200
+            assert global_stop.json()["global_stop_active"] is True
+            asyncio.run(assert_stopped())
+            with pytest.raises(DeliveryPaused):
+                asyncio.run(check_active(uuid4()))
             factory = make_session_factory(url)
 
             async def audited() -> None:
@@ -105,6 +122,7 @@ def test_owner_controls_stop_runs_and_audit_changes(monkeypatch: pytest.MonkeyPa
                     )
                     assert actions.count("kill_switch_changed") == 1
                     assert actions.count("autonomy_changed") == 1
+                    assert actions.count("global_kill_switch_changed") == 1
                 await factory.kw["bind"].dispose()
 
             asyncio.run(audited())
@@ -116,6 +134,28 @@ def test_owner_controls_stop_runs_and_audit_changes(monkeypatch: pytest.MonkeyPa
                     "/v1/settings/kill-switch",
                     json={"enabled": False},
                     headers={"Idempotency-Key": "viewer"},
+                ).status_code
+                == 403
+            )
+            assert (
+                client.post(
+                    "/v1/settings/global-kill-switch",
+                    json={"enabled": False},
+                    headers={"Idempotency-Key": "viewer-global"},
+                ).status_code
+                == 403
+            )
+            app.dependency_overrides[get_principal] = lambda: Principal(
+                user_id=owner,
+                tenant_id=uuid4(),
+                role=Role.OWNER,
+                email="other-owner@example.test",
+            )
+            assert (
+                client.post(
+                    "/v1/settings/global-kill-switch",
+                    json={"enabled": False},
+                    headers={"Idempotency-Key": "other-global"},
                 ).status_code
                 == 403
             )

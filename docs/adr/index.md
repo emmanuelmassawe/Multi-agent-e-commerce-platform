@@ -19,3 +19,5 @@
 | [0016](0016-phase3-agent-boundaries.md) | Phase 3 agent boundaries and tenant-scoped ports | accepted |
 | [0017](0017-memory-projection.md) | Customer memory projection, scoped retrieval and erasure | accepted |
 | [0018](0018-async-delivery.md) | Durable asynchronous delivery and run journal | accepted |
+| [0019](0019-dashboard-read-model.md) | Tenant-scoped dashboard read model | accepted |
+| [0020](0020-tenant-dashboard-controls.md) | Audited tenant and platform stop controls | accepted |
