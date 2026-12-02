@@ -23,7 +23,7 @@
 | [0020](0020-tenant-dashboard-controls.md) | Audited tenant and platform stop controls | accepted |
 | [0021](0021-memory-index-outage-response.md) | Memory index outage response | accepted |
 | [0022](0022-concurrent-run-status-index.md) | Concurrent migration for run status reads | accepted |
-| [0023](0023-aws-region-and-residency.md) | AWS region and data residency | proposed |
+| [0023](0023-aws-region-and-residency.md) | AWS region and data residency | accepted |
 | [0024](0024-ecs-fargate-compute.md) | ECS Fargate for stateless services | accepted |
 | [0025](0025-qdrant-aws-hosting.md) | Qdrant hosting and persistent storage | proposed |
 | [0026](0026-managed-rabbitmq.md) | Managed RabbitMQ on AWS | accepted |

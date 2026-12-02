@@ -1,6 +1,6 @@
 # Remote-state bootstrap
 
-This Terraform root creates an S3 state bucket with versioning, object lock, public access block, TLS-only bucket policy and KMS encryption. It uses temporary **local** state only to solve the bootstrap dependency, then must be migrated to the new bucket before any environment plan. Keep the temporary state outside git, encrypt its disk, restrict access, and remove it only after verifying the remote migration and backup. Do not run bootstrap until ADR 0023 approves a region and account.
+This Terraform root creates an S3 state bucket with versioning, object lock, public access block, TLS-only bucket policy and KMS encryption. It uses temporary **local** state only to solve the bootstrap dependency, then must be migrated to the new bucket before any environment plan. Keep the temporary state outside git, encrypt its disk, restrict access, and remove it only after verifying the remote migration and backup. The owner approved `af-south-1` in ADR 0023; bootstrap still requires an approved AWS account and a reviewed plan.
 
 1. In an approved AWS account, provide `aws_region`, `state_bucket_name`, `owner`, and `cost_center` through a private variable file or `TF_VAR_*` environment variables. Never commit values or credentials.
 2. Run `terraform init`, `terraform plan -out=bootstrap.tfplan`, review the plan, and apply only after the owner's explicit approval. The Phase 11 prompt forbids this agent from applying real AWS infrastructure.

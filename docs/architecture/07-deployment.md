@@ -29,7 +29,7 @@ flowchart TB
     Worker --> PG
     Worker --> Q
   end
-  subgraph AWS[Proposed AWS region - ADR 0023 pending]
+  subgraph AWS[Approved AWS Africa Cape Town region - af-south-1]
     Internet((Internet)) --> WAF[Future WAF + ALB in public subnets]
     WAF --> App[Future ECS Fargate API / web / worker / Beat in private app subnets]
     App --> Data[(Future private RDS / Redis / Amazon MQ)]
@@ -44,5 +44,5 @@ flowchart TB
   end
 ```
 
-ADR 0024 selects ECS Fargate for stateless services and ADR 0026 selects Amazon MQ RabbitMQ. The Terraform foundation currently defines only the state bootstrap and network; the other AWS boxes are planned, not deployed. AWS region, production Qdrant hosting, Langfuse hosting and LLM processing location remain open under ADRs 0023, 0025, 0027 and 0028. The data subnets have no Internet route. No AWS plan or apply has been run.
+ADR 0023 selects `af-south-1`, ADR 0024 selects ECS Fargate for stateless services, and ADR 0026 selects Amazon MQ RabbitMQ. The Terraform foundation currently defines only the state bootstrap and network; the other AWS boxes are planned, not deployed. Production Qdrant hosting, Langfuse hosting and LLM processing location remain open under ADRs 0025, 0027 and 0028. The data subnets have no Internet route. No AWS plan or apply has been run.
 

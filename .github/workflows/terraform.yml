@@ -1,0 +1,46 @@
+name: Terraform foundation
+
+on:
+  push:
+    paths:
+      - "infra/terraform/**"
+      - ".github/workflows/terraform.yml"
+  pull_request:
+    paths:
+      - "infra/terraform/**"
+      - ".github/workflows/terraform.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  static-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.2
+      - name: Check formatting
+        run: terraform fmt -check -recursive infra/terraform
+      - name: Validate all roots without AWS credentials
+        run: |
+          for root in infra/terraform/bootstrap infra/terraform/envs/dev infra/terraform/envs/staging infra/terraform/envs/prod; do
+            terraform -chdir="$root" init -backend=false -input=false -lockfile=readonly
+            terraform -chdir="$root" validate -no-color
+          done
+      - uses: terraform-linters/setup-tflint@v6.3.2
+        with:
+          tflint_version: v0.63.0
+      - name: TFLint each root
+        run: |
+          for root in infra/terraform/bootstrap infra/terraform/envs/dev infra/terraform/envs/staging infra/terraform/envs/prod; do
+            tflint --chdir="$root" --format=compact
+          done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Checkov static policy scan
+        run: |
+          python -m pip install --disable-pip-version-check checkov==3.4.14
+          checkov --directory infra/terraform --framework terraform --quiet

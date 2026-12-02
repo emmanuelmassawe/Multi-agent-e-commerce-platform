@@ -32,6 +32,8 @@ This draft classifies the Phase 1 schema. `id`, `tenant_id`, `created_at`, and `
 
 Retention periods, lawful basis, DSAR export/delete behavior, backup deletion, and regional residency are **not specified yet**. Define and enforce them in later phases. This inventory is a draft for legal review, not legal advice.
 
+Phase 11 owner input approved AWS Africa (Cape Town), `af-south-1`, for infrastructure planning (ADR 0023). Specific merchant/customer countries, legal transfer basis, Gemini processing location, backup region, and production data-residency approval remain unspecified. No real merchant PII should be placed in the proposed AWS foundation until those reviews are complete.
+
 Phase 4 adds `approval_requests.tool_idempotency_key` as internal operational metadata. The approval
 context also stores the proposed tool input, diff, explanation, and decision idempotency key; classify
 that context as potentially personal/confidential and minimize it at tool design time.

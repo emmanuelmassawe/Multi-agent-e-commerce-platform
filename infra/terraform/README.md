@@ -1,6 +1,6 @@
 # CLOS AWS infrastructure foundation
 
-Phase 11 starts with ADRs [0023-0028](../../docs/adr/index.md), a [state bootstrap](bootstrap/README.md), and a [three-AZ network module](modules/network/README.md) reused by `envs/dev`, `envs/staging` and `envs/prod`. This is a foundation only: it does not yet create an API endpoint or a production data plane. The selected AWS region is deliberately required and has no default because the owner has not supplied residency requirements. The Qdrant storage conflict is recorded in [ADR 0025](../../docs/adr/0025-qdrant-aws-hosting.md).
+Phase 11 starts with ADRs [0023-0028](../../docs/adr/index.md), a [state bootstrap](bootstrap/README.md), and a [three-AZ network module](modules/network/README.md) reused by `envs/dev`, `envs/staging` and `envs/prod`. This is a foundation only: it does not yet create an API endpoint or a production data plane. The owner approved `af-south-1` in ADR 0023; every root requires that region explicitly with no default. Specific merchant countries and production data-processing review remain open. The Qdrant storage conflict is recorded in [ADR 0025](../../docs/adr/0025-qdrant-aws-hosting.md).
 
 ## Local validation
 
@@ -18,9 +18,9 @@ terraform -chdir=infra/terraform/bootstrap init -backend=false -input=false
 terraform -chdir=infra/terraform/bootstrap validate
 ```
 
-`init -backend=false` verifies module/provider configuration locally and does not connect to a state bucket. A real plan requires an approved region, AWS account, remote state bucket, KMS key, permissions and valid private variables. The [bootstrap runbook](bootstrap/README.md) explains the state transition. Do not run `apply` on any real account from this phase; the owner's Phase 11 prompt explicitly requires stopping after a reviewable plan.
+`init -backend=false` verifies module/provider configuration locally and does not connect to a state bucket. A real plan requires AWS account access, a remote state bucket, KMS key, permissions and valid private variables for the approved `af-south-1` region. The [bootstrap runbook](bootstrap/README.md) explains the state transition. Do not run `apply` on any real account from this phase; the owner's Phase 11 prompt explicitly requires stopping after a reviewable plan.
 
-## Environment plan procedure (after residency approval)
+## Environment plan procedure
 
 Initialize each root with an S3 bucket, region, KMS key ARN and a distinct state key using a private `backend.hcl` file or `-backend-config` arguments. Backend encryption and S3 lockfiles are enabled in code. Supply `TF_VAR_aws_region`, `TF_VAR_owner` and `TF_VAR_cost_center` privately. Run `terraform plan -out=clos.tfplan`, review the human-readable plan and attach a redacted plan summary to the infrastructure PR. Never upload the raw binary plan publicly. A production apply additionally requires manual approval. Values in `terraform.tfvars.example` are placeholders and must not be used for a real plan.
 

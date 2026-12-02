@@ -93,6 +93,8 @@ The owner has not supplied production traffic, availability, RPO, RTO, backup re
 
 ## Phase 11 AWS foundation
 
-All three owner files under `docs/my-docs/` were read on 2026-12-02. The requirements and business-rule files are still templates; they do not specify merchant countries, data residency, approved AWS region, traffic, budget, retention, or RPO/RTO. ADR 0023 therefore leaves the region undecided, and each Terraform environment requires an explicit region input. No AWS resources are to be applied from this work without an approved region and account setup.
+All three owner files under `docs/my-docs/` were read on 2026-12-02. The requirements and business-rule files are still templates; they do not specify merchant countries, data residency, traffic, budget, retention, or RPO/RTO. The later owner reply approved `af-south-1`, which ADR 0023 records; each Terraform environment requires that exact region explicitly. No AWS resources are to be applied from this work without approved account setup and a reviewed plan.
+
+The owner subsequently identified **Africa** as the broad geography and explicitly approved AWS Africa (Cape Town), `af-south-1`, for the infrastructure region. ADR 0023 is accepted and the Terraform roots require that exact value. Specific merchant/customer countries and country-level legal review are still pending; the region approval alone does not authorize production personal-data processing.
 
 The Phase 11 master prompt mentions Qdrant on a dedicated service with EBS/EFS persistence. [Qdrant's installation requirements](https://qdrant.tech/documentation/operations/installation/) reject network file systems such as EFS/NFS. ADR 0025 interprets the viable self-hosted path as private EC2 with EBS block storage, subject to replication and recovery design; it rejects EFS for Qdrant. This conflict and interpretation must be reviewed before production Qdrant infrastructure is accepted.
