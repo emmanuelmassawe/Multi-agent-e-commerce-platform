@@ -57,6 +57,12 @@ CI reruns the 128-point fixture and fails if hybrid recall@5 drops below 0.95. T
 
 The [November 20 rerun](../benchmarks/results/2026-11-20-d6d95d82-retrieval.json) used a positive sparse score threshold and a stable ordering for equal scores. Hybrid recall@5 was 1.00 for both sizes. Hybrid p95 was 57.16 ms at 128 points and 73.14 ms at 1,024 points. Each mode ran 32 queries per size.
 
+The [Phase 10 local retrieval run](../benchmarks/results/2026-12-01-226df0d0-retrieval.json) used 128 points across two tenants and 32 serial queries per mode. Tenant-filtered hybrid recall@5 was 1.00 and p95 was 66.88 ms; dense p95 was 66.75 ms. The provisional synthetic regression gate requires hybrid recall@5 of at least 0.95 and p95 at or below 500 ms on the 128-point fixture. This does not measure concurrent retrieval or merchant-language relevance.
+
+The [Phase 10 Qdrant outage drill](../benchmarks/results/20261202T100336Z-226df0d0-qdrant-outage.json) stopped local Qdrant, confirmed the Qdrant endpoint was unavailable while API liveness and PostgreSQL readiness remained available, then restarted Qdrant. The measured local drill took 11.422 seconds. It did not submit customer-memory searches during the outage or measure a production recovery objective.
+
+The [2026-12-02 synthetic snapshot drill](../benchmarks/results/20261202T093034Z-226df0d0-qdrant-snapshot.json) restored a disposable Qdrant collection containing two points from different tenants. The restored point count was two and a tenant-filtered query returned only the intended point. The local snapshot round-trip took 17.454 seconds; it does not represent full service recovery or RTO.
+
 ## Phase 6 run admission
 
 Locust submitted unique synthetic inventory requests over HTTP to one local Uvicorn process, using one authenticated tenant and four concurrent virtual users. Redis enforced quotas and PostgreSQL committed each run and its outbox job before acknowledgement. The worker was excluded from this measurement.
@@ -72,6 +78,18 @@ Reproduce with a migrated `TEST_DATABASE_URL`, a local Redis instance and `uv ru
 All 13 scripted security cases passed on the recorded run. The cases cover blocked input, identifier minimization, malformed model output, restricted claims, untrusted tool and retrieval content, and isolation between synthetic customers and tenants. The evaluator writes the individual outcome of every case and exits unsuccessfully on a failure, error, skip or empty suite. No live Gemini calls were made. Accuracy on merchant traffic and the false-positive rate remain unmeasured. [Raw results, exact command and environment](../benchmarks/results/2026-11-22T084206Z-d5da7078-security.json).
 
 The [Phase 7 HTTP rerun](../benchmarks/results/2026-11-22T084710Z-d5da7078-api.json) recorded 142 run submissions, zero failures and p95 admission latency of 930 ms. Both the saved statistics and the Locust terminal summary counted all 142 submissions. The [earlier periodic CSV snapshot](../benchmarks/results/2026-11-22T084258Z-d5da7078-api.json) captured 219 requests before the terminal count reached 224. The benchmark now writes its statistics after the virtual users stop.
+
+## Phase 10 local admission gate
+
+The [2026-12-01 local run](../benchmarks/results/2026-12-01T161618Z-226df0d0-api.json) submitted 28 synthetic requests with four Locust users, zero failures and p95 of 520 ms. The worker and Beat were stopped during the run. The provisional CI regression threshold is p95 at or below 5,000 ms with zero failures for the 15-second fixture. This is a local admission sample; it excludes run completion, Gemini and queue processing. The owner has not supplied a production response-time SLO.
+
+## Phase 10 online migration rehearsal
+
+[The 2026-12-02 local result](../benchmarks/results/20261202T094454Z-226df0d0-online-migration.json) applied the additive concurrent `agent_runs(tenant_id, status)` index from revision 0005 to 0006 on PostgreSQL 16.16 while one synthetic tenant made authenticated dashboard requests to the running API. All 28 reads succeeded, including 26 during the 11.498-second migration; PostgreSQL reported the final index valid. The fixture was removed afterward. The saved result includes the exact command, source digests and host metadata. This is one local rehearsal, not a measured production deployment or a general zero-downtime guarantee.
+
+## Phase 10 worker kill drill
+
+[The 2026-12-02 local drill](../benchmarks/results/20261202T100254Z-226df0d0-worker-kill.json) sent SIGKILL to an idle Compose worker. The worker stopped, API liveness and PostgreSQL readiness remained available, and the worker process restarted. The drill took 5.156 seconds. It did not run an in-flight task, verify broker redelivery or measure checkpoint-to-completion time. The separate checkpoint-resume integration test verifies graph continuation after a worker process ends at a persisted pause point.
 
 ## Phase 8 golden decisions
 

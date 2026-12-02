@@ -79,9 +79,12 @@ def main() -> None:
     parser.add_argument("--sizes", nargs="+", type=int, default=[128, 1024])
     parser.add_argument("--queries", type=int, default=32)
     parser.add_argument("--min-hybrid-recall", type=float, default=0.0)
+    parser.add_argument("--max-hybrid-p95-ms", type=float, default=None)
     args = parser.parse_args()
     if args.queries < 1 or any(s % 2 or s // 2 < args.queries for s in args.sizes):
         parser.error("Each size must be even and allow one distinct query per eligible point")
+    if args.max_hybrid_p95_ms is not None and args.max_hybrid_p95_ms <= 0:
+        parser.error("Hybrid p95 threshold must be positive")
     stamp = datetime.now(UTC)
     sha = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     files = [
@@ -102,7 +105,10 @@ def main() -> None:
         "cpu_count": os.cpu_count(),
         "python": platform.python_version(),
         "httpx": version("httpx"),
-        "command": "uv run python benchmarks/run_retrieval.py " + " ".join(sys.argv[1:]),
+        "command": subprocess.list2cmdline(
+            [sys.executable, "benchmarks/run_retrieval.py", *sys.argv[1:]]
+        ),
+        "max_hybrid_p95_ms": args.max_hybrid_p95_ms,
         "dataset": "Synthetic SKU lookup. One relevant passage per query, two tenants.",
         "results": results,
     }
@@ -112,6 +118,10 @@ def main() -> None:
     print(json.dumps(results))
     if any(row["modes"]["hybrid"]["recall_at_5"] < args.min_hybrid_recall for row in results):
         raise SystemExit("Hybrid recall@5 below the configured synthetic regression threshold")
+    if args.max_hybrid_p95_ms is not None and any(
+        row["modes"]["hybrid"]["p95_ms"] > args.max_hybrid_p95_ms for row in results
+    ):
+        raise SystemExit("Hybrid p95 exceeded the configured synthetic regression threshold")
 
 
 if __name__ == "__main__":

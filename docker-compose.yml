@@ -8,6 +8,8 @@ x-tracing: &tracing
 services:
   web:
     build: ./apps/web
+    init: true
+    stop_grace_period: 30s
     environment:
       CLOS_API_URL: http://api:8000
     ports: ["127.0.0.1:3100:3000"]
@@ -20,6 +22,8 @@ services:
       retries: 5
   api:
     build: .
+    init: true
+    stop_grace_period: 30s
     volumes: ["runtime_metrics:/run/clos-metrics"]
     environment:
       <<: *tracing
@@ -47,6 +51,8 @@ services:
       retries: 5
   worker:
     build: .
+    init: true
+    stop_grace_period: 150s
     volumes: ["runtime_metrics:/run/clos-metrics"]
     environment:
       <<: *tracing
@@ -72,6 +78,8 @@ services:
       rabbitmq: { condition: service_healthy }
   beat:
     build: .
+    init: true
+    stop_grace_period: 30s
     command: ["celery", "-A", "clos.apps.worker.main:celery_app", "beat", "--loglevel=INFO", "--schedule=/tmp/clos-beat"]
     environment:
       RABBITMQ_URL: amqp://clos:clos@rabbitmq:5672//

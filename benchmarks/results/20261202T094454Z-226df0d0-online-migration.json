@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-02T09:44:54.310680+00:00",
+  "git_sha": "226df0d00b2d0842d855281d402b7bf74d99a4da",
+  "source_sha256": {
+    "run_online_migration.py": "e323e72878b1dd6e5b7b573811ded0373b6cb3681cc96dacc4c4b9e2f33a8a5d",
+    "0006_online_run_status_index.py": "3949a31c26b7389869c1d24fc58794862633dc087328e27026bf9c5959a263e0"
+  },
+  "environment": "Windows-11-10.0.22000-SP0",
+  "processor": "Intel64 Family 6 Model 142 Stepping 9, GenuineIntel",
+  "logical_cpus": 4,
+  "python": "3.12.15",
+  "postgres": "16.16",
+  "command": "\"C:\\Users\\EMMA\\Desktop\\Multi-agent e-commerce platform\\.venv\\Scripts\\python.exe\" \"C:\\Users\\EMMA\\Desktop\\Multi-agent e-commerce platform\\benchmarks\\run_online_migration.py\"",
+  "scope": "Local live API reads during an additive concurrent index migration.",
+  "before_revision": "0005_async_delivery",
+  "after_revision": "0006_online_run_status_index",
+  "index_valid": true,
+  "migration_seconds": 11.498,
+  "dashboard_reads": 28,
+  "dashboard_reads_during_migration": 26,
+  "failed_reads": 0
+}

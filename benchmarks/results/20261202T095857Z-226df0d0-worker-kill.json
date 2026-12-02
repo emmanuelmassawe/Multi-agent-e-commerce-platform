@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-02T09:58:57.532335+00:00",
+  "git_sha": "226df0d00b2d0842d855281d402b7bf74d99a4da",
+  "environment": "Windows-11-10.0.22000-SP0",
+  "processor": "Intel64 Family 6 Model 142 Stepping 9, GenuineIntel",
+  "logical_cpus": 4,
+  "python": "3.12.15",
+  "command": "\"C:\\Users\\EMMA\\Desktop\\Multi-agent e-commerce platform\\.venv\\Scripts\\python.exe\" \"C:\\Users\\EMMA\\Desktop\\Multi-agent e-commerce platform\\benchmarks\\run_worker_kill.py\"",
+  "scope": "Local idle worker SIGKILL/restart; no in-flight task or broker replay measured.",
+  "worker_stopped_after_kill": true,
+  "api_live_and_ready_during_outage": true,
+  "worker_running_after_restart": true,
+  "drill_seconds": 5.831
+}

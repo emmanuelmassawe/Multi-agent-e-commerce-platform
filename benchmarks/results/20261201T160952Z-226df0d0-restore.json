@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-01T16:09:52.005254+00:00",
+  "git_sha": "226df0d00b2d0842d855281d402b7bf74d99a4da",
+  "environment": "Windows-11-10.0.22000-SP0",
+  "processor": "Intel64 Family 6 Model 142 Stepping 9, GenuineIntel",
+  "logical_cpus": 4,
+  "postgres": "16.16",
+  "command": "python scripts/verify_restore.py --source-db clos",
+  "scope": "Logical backup and isolated restore; not a PITR or failover measurement.",
+  "public_tables": 34,
+  "tenants": 6,
+  "migration": "0005_async_delivery",
+  "dump_bytes": 122171,
+  "restore_drill_seconds": 5.587,
+  "verified": true
+}

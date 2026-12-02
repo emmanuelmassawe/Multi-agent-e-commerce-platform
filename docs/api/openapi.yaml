@@ -506,6 +506,11 @@ paths:
           content:
             application/json:
               schema: { type: object, required: [answer, evidence, sent] }
+        '503':
+          description: Memory index temporarily unavailable; no answer generated
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
   /auth/token:
     post:
       tags: [Authentication]

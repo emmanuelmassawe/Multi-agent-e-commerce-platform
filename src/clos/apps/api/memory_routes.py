@@ -4,6 +4,7 @@ from collections.abc import AsyncIterator
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
+import httpx
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from pydantic import BaseModel, Field
 
@@ -59,6 +60,8 @@ async def get_memory(request: Request) -> AsyncIterator[MemoryRepository]:
             raise HTTPException(404, str(exc)) from exc
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
+        except (httpx.TransportError, httpx.HTTPStatusError) as exc:
+            raise HTTPException(503, "Memory index unavailable") from exc
 
 
 Auth = Annotated[Principal, Depends(authorize)]

@@ -21,3 +21,5 @@
 | [0018](0018-async-delivery.md) | Durable asynchronous delivery and run journal | accepted |
 | [0019](0019-dashboard-read-model.md) | Tenant-scoped dashboard read model | accepted |
 | [0020](0020-tenant-dashboard-controls.md) | Audited tenant and platform stop controls | accepted |
+| [0021](0021-memory-index-outage-response.md) | Memory index outage response | accepted |
+| [0022](0022-concurrent-run-status-index.md) | Concurrent migration for run status reads | accepted |

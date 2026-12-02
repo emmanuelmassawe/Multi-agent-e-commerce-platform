@@ -39,5 +39,7 @@ flowchart LR
 | Disclosure | Run admission minimizes direct identifiers before queue storage and retains a fingerprint for idempotency. Model output is schema-checked and filtered. | Run-admission and output evals |
 | Unauthorized benefits | Free-form discount or refund claims go to human review. Typed write actions retain their authorization and approval checks. | Output evals and approval workflow tests |
 | Sandbox privilege and resource abuse | A dedicated Docker host runs a pinned image as a non-root user with a read-only root, no external network and bounded CPU, memory, PIDs, output and wall time. | Linux container isolation tests |
+| Vulnerable runtime images | Digest-pinned base images, hash-locked Python dependencies, non-root runtime users, CycloneDX SBOMs and a CI scan of fixable critical vulnerabilities. | Image security CI job; runtime UID checks |
+| Derived index outage | A Qdrant failure during customer-memory retrieval returns a retryable 503 problem and no fabricated answer. Other API routes remain available. | Outage response unit test and local Qdrant stop/restart drill |
 
 The numeric summary tool is available to trusted code on a runner host. The API and ordinary workers have no Docker socket. Prompt rules are heuristic. New languages, provider versions and merchant-specific claims need representative evaluations before deployment.

@@ -86,3 +86,7 @@ case to pass. Provider costs are recorded only when reported. Live Gemini judgin
 ## Phase 9 dashboard
 
 The owner's templates still have no carrier coordinates, low-stock thresholds, cost basis, budget policy or integration credentials. The dashboard shows shipment status in a table, stock positions with zero or fewer available units, and persisted price action approvals. It does not calculate or invent map locations, low-stock thresholds or new prices. Tenant switching requires a fresh login because issued tokens are tenant-scoped and no cross-tenant membership endpoint exists. Budget, business-rule and integration configuration remains operator-managed. The owner-only tenant stop uses the existing Redis pause key and is audited in PostgreSQL. Global stop is exposed only when a dedicated platform operator tenant UUID is configured; no ordinary merchant owner receives this control.
+
+## Phase 10 production hardening
+
+The owner has not supplied production traffic, availability, RPO, RTO, backup retention or scaling targets. Local measurements are recorded as evidence, not merchant SLOs. The 5,000 ms API admission and 500 ms tenant-filtered retrieval p95 limits are provisional synthetic CI regression gates, not merchant promises. PostgreSQL PITR and database failover depend on the Phase 11 infrastructure choice; the local restore drill verifies a logical backup only. Worker scale thresholds remain unassigned until representative queue and database measurements exist.

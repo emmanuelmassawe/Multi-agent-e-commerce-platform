@@ -129,6 +129,24 @@ sequenceDiagram
   A->>PG: load passages with tenant and customer visibility checks
 ```
 
+## Memory index outage
+
+When Qdrant is unavailable during a customer-memory search, the API returns a retryable 503
+problem response and does not generate a support answer (ADR 0021).
+
+```mermaid
+sequenceDiagram
+  participant U as Merchant
+  participant API
+  participant PG as Postgres
+  participant Q as Qdrant
+  U->>API: search customer memory
+  API->>PG: load tenant-scoped context
+  API->>Q: tenant-filtered hybrid query
+  Q--xAPI: connection or server failure
+  API-->>U: 503 SERVICE_UNAVAILABLE problem
+```
+
 ## Outbox synchronization
 
 ```mermaid

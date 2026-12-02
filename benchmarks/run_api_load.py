@@ -57,8 +57,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--users", type=int, default=4)
     parser.add_argument("--seconds", type=int, default=15)
+    parser.add_argument("--max-p95-ms", type=float, default=None)
     args = parser.parse_args()
-    if args.users < 1 or args.seconds < 2:
+    if args.users < 1 or args.seconds < 2 or (args.max_p95_ms is not None and args.max_p95_ms <= 0):
         parser.error("Expected positive users and at least two seconds")
     url = os.environ["TEST_DATABASE_URL"]
     tenant, actor = uuid4(), uuid4()
@@ -111,6 +112,7 @@ def main() -> None:
                         time.sleep(0.2)
                     else:
                         raise RuntimeError("Benchmark API did not become ready")
+                load_started = time.perf_counter()
                 load = subprocess.run(
                     [
                         "uvx",
@@ -137,6 +139,7 @@ def main() -> None:
                     },
                     timeout=args.seconds + 180,
                 )
+                load_seconds = time.perf_counter() - load_started
                 with final_csv.open(newline="", encoding="utf8") as stats:
                     rows = list(csv.DictReader(stats))
             finally:
@@ -174,9 +177,8 @@ def main() -> None:
             "postgres": postgres,
             "locust": LOCUST,
             "uvicorn": importlib.metadata.version("uvicorn"),
-            "command": (
-                "uv run --locked python benchmarks/run_api_load.py "
-                f"--users {args.users} --seconds {args.seconds}"
+            "command": subprocess.list2cmdline(
+                [sys.executable, "benchmarks/run_api_load.py", *sys.argv[1:]]
             ),
             "dataset": {
                 "tenants": 1,
@@ -189,6 +191,8 @@ def main() -> None:
             "rps": float(total["Requests/s"]),
             "p50_ms": float(total["50%"]),
             "p95_ms": float(total["95%"]),
+            "max_p95_ms": args.max_p95_ms,
+            "load_process_seconds": round(load_seconds, 3),
             "p99_ms": float(total["99%"]),
             "requests": count,
             "failures": failures,
@@ -201,6 +205,10 @@ def main() -> None:
         if load.returncode or not count or failures:
             raise SystemExit(
                 "Load gate failed: benchmark requires accepted requests and zero errors"
+            )
+        if args.max_p95_ms is not None and result["p95_ms"] > args.max_p95_ms:
+            raise SystemExit(
+                f"Load gate failed: p95 {result['p95_ms']} ms exceeds {args.max_p95_ms} ms"
             )
     finally:
         asyncio.run(fixture(url, tenant, actor, cleanup=True))

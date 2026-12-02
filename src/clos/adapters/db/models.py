@@ -248,6 +248,7 @@ class Message(TenantScoped, Base):
 
 class AgentRun(TenantScoped, Base):
     __tablename__ = "agent_runs"
+    __table_args__ = (Index("ix_agent_runs_tenant_status", "tenant_id", "status"),)
 
     agent_name: Mapped[str] = mapped_column(String(80), nullable=False)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="queued")
