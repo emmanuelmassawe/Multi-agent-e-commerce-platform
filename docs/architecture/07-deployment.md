@@ -29,16 +29,20 @@ flowchart TB
     Worker --> PG
     Worker --> Q
   end
-  subgraph AWS[Future AWS account]
-    Internet((Internet)) --> WAF[WAF + ALB in public subnets]
-    WAF --> App[ECS or EKS workloads in private subnets]
-    App --> Data[(Private RDS / Redis / MQ)]
-    App --> Vector[(Private Qdrant or managed service)]
-    App --> S3[(Encrypted S3 documents and backups)]
-    App --> Secrets[Secrets Manager / KMS]
-    App --> Obs[OTel / metrics / tracing]
+  subgraph AWS[Proposed AWS region - ADR 0023 pending]
+    Internet((Internet)) --> WAF[Future WAF + ALB in public subnets]
+    WAF --> App[Future ECS Fargate API / web / worker / Beat in private app subnets]
+    App --> Data[(Future private RDS / Redis / Amazon MQ)]
+    App --> Vector[(Qdrant hosting pending ADR 0025)]
+    App --> S3[(Future encrypted S3 documents and backups)]
+    App --> Secrets[Future Secrets Manager / KMS]
+    App --> Obs[Future OTel / metrics / tracing]
+    State[(S3 Terraform state + KMS bootstrap)]
+    Net[3-AZ VPC: public / app / isolated data] --> WAF
+    Net --> App
+    Net --> Data
   end
 ```
 
-AWS region, compute, and managed-service choices remain unresolved and require ADRs based on residency and operational evidence.
+ADR 0024 selects ECS Fargate for stateless services and ADR 0026 selects Amazon MQ RabbitMQ. The Terraform foundation currently defines only the state bootstrap and network; the other AWS boxes are planned, not deployed. AWS region, production Qdrant hosting, Langfuse hosting and LLM processing location remain open under ADRs 0023, 0025, 0027 and 0028. The data subnets have no Internet route. No AWS plan or apply has been run.
 
