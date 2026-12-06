@@ -1,11 +1,113 @@
 # Private three-AZ network foundation for ADR 0024 and ADR 0026.
 data "aws_region" "current" {}
+data "aws_caller_identity" "current" {}
 
 resource "aws_vpc" "this" {
   cidr_block           = var.vpc_cidr
   enable_dns_support   = true
   enable_dns_hostnames = true
   tags                 = merge(var.tags, { Name = var.name })
+}
+
+resource "aws_default_security_group" "deny_all" {
+  vpc_id = aws_vpc.this.id
+  tags   = merge(var.tags, { Name = "${var.name}-default-deny" })
+}
+
+data "aws_iam_policy_document" "flow_logs_assume" {
+  statement {
+    actions = ["sts:AssumeRole"]
+    principals {
+      type        = "Service"
+      identifiers = ["vpc-flow-logs.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "flow_logs" {
+  name_prefix        = "${var.name}-flow-logs-"
+  assume_role_policy = data.aws_iam_policy_document.flow_logs_assume.json
+  tags               = var.tags
+}
+
+data "aws_iam_policy_document" "flow_logs_kms" {
+  # checkov:skip=CKV_AWS_109:KMS key policy resource * means this key; account root is the admin principal.
+  # checkov:skip=CKV_AWS_111:Account root needs key administration to delegate via IAM.
+  # checkov:skip=CKV_AWS_356:KMS key policies require Resource * for the key being defined.
+  statement {
+    sid       = "EnableAccountIAMPolicies"
+    actions   = ["kms:*"]
+    resources = ["*"]
+    principals {
+      type        = "AWS"
+      identifiers = ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"]
+    }
+  }
+
+  statement {
+    sid = "AllowCloudWatchLogsForThisGroup"
+    actions = [
+      "kms:Encrypt",
+      "kms:Decrypt",
+      "kms:ReEncrypt*",
+      "kms:GenerateDataKey*",
+      "kms:DescribeKey",
+    ]
+    resources = ["*"]
+    principals {
+      type        = "Service"
+      identifiers = ["logs.${data.aws_region.current.region}.amazonaws.com"]
+    }
+    condition {
+      test     = "ArnEquals"
+      variable = "kms:EncryptionContext:aws:logs:arn"
+      values = [
+        "arn:aws:logs:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:log-group:/clos/${var.name}/vpc-flow-logs",
+      ]
+    }
+  }
+}
+
+resource "aws_kms_key" "flow_logs" {
+  description             = "CLOS ${var.name} VPC flow log encryption"
+  enable_key_rotation     = true
+  deletion_window_in_days = 30
+  policy                  = data.aws_iam_policy_document.flow_logs_kms.json
+  tags                    = var.tags
+}
+
+resource "aws_cloudwatch_log_group" "flow_logs" {
+  name              = "/clos/${var.name}/vpc-flow-logs"
+  retention_in_days = var.flow_log_retention_days
+  kms_key_id        = aws_kms_key.flow_logs.arn
+  tags              = var.tags
+}
+
+data "aws_iam_policy_document" "flow_logs_write" {
+  statement {
+    actions = [
+      "logs:CreateLogStream",
+      "logs:DescribeLogStreams",
+      "logs:PutLogEvents",
+    ]
+    resources = ["${aws_cloudwatch_log_group.flow_logs.arn}:*"]
+  }
+}
+
+resource "aws_iam_role_policy" "flow_logs_write" {
+  role   = aws_iam_role.flow_logs.id
+  policy = data.aws_iam_policy_document.flow_logs_write.json
+}
+
+resource "aws_flow_log" "this" {
+  vpc_id               = aws_vpc.this.id
+  traffic_type         = "ALL"
+  iam_role_arn         = aws_iam_role.flow_logs.arn
+  log_destination_type = "cloud-watch-logs"
+  log_destination      = aws_cloudwatch_log_group.flow_logs.arn
+  tags                 = merge(var.tags, { Name = "${var.name}-vpc-flow" })
+
+  depends_on = [aws_iam_role_policy.flow_logs_write]
 }
 
 resource "aws_internet_gateway" "this" {
@@ -16,7 +118,7 @@ resource "aws_internet_gateway" "this" {
 resource "aws_subnet" "public" {
   count                   = 3
   vpc_id                  = aws_vpc.this.id
-  availability_zone       = var.availability_zones[count.index]
+  availability_zone_id    = var.availability_zone_ids[count.index]
   cidr_block              = var.public_cidrs[count.index]
   map_public_ip_on_launch = false
   tags                    = merge(var.tags, { Name = "${var.name}-public-${count.index + 1}", Tier = "public" })
@@ -25,7 +127,7 @@ resource "aws_subnet" "public" {
 resource "aws_subnet" "app" {
   count                   = 3
   vpc_id                  = aws_vpc.this.id
-  availability_zone       = var.availability_zones[count.index]
+  availability_zone_id    = var.availability_zone_ids[count.index]
   cidr_block              = var.app_cidrs[count.index]
   map_public_ip_on_launch = false
   tags                    = merge(var.tags, { Name = "${var.name}-app-${count.index + 1}", Tier = "private-app" })
@@ -34,7 +136,7 @@ resource "aws_subnet" "app" {
 resource "aws_subnet" "data" {
   count                   = 3
   vpc_id                  = aws_vpc.this.id
-  availability_zone       = var.availability_zones[count.index]
+  availability_zone_id    = var.availability_zone_ids[count.index]
   cidr_block              = var.data_cidrs[count.index]
   map_public_ip_on_launch = false
   tags                    = merge(var.tags, { Name = "${var.name}-data-${count.index + 1}", Tier = "isolated-data" })

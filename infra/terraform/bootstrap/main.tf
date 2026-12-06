@@ -1,8 +1,26 @@
 # This one-time bootstrap root is migrated into its own S3 backend after creation.
+data "aws_caller_identity" "current" {}
+
+data "aws_iam_policy_document" "state_kms" {
+  # checkov:skip=CKV_AWS_109:KMS key policy resource * means this key; the only principal is account root.
+  # checkov:skip=CKV_AWS_111:Account root needs key administration to delegate via IAM.
+  # checkov:skip=CKV_AWS_356:KMS key policies require Resource * for the key being defined.
+  statement {
+    sid       = "EnableAccountIAMPolicies"
+    actions   = ["kms:*"]
+    resources = ["*"]
+    principals {
+      type        = "AWS"
+      identifiers = ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"]
+    }
+  }
+}
+
 resource "aws_kms_key" "state" {
   description             = "CLOS Terraform state encryption"
   enable_key_rotation     = true
   deletion_window_in_days = 30
+  policy                  = data.aws_iam_policy_document.state_kms.json
   tags                    = local.tags
 }
 
@@ -12,10 +30,24 @@ resource "aws_kms_alias" "state" {
 }
 
 resource "aws_s3_bucket" "state" {
+  # checkov:skip=CKV2_AWS_62:No event destination is approved for the bootstrap state bucket yet.
+  # checkov:skip=CKV_AWS_144:Only af-south-1 is approved; cross-region replication requires a residency ADR.
+  # checkov:skip=CKV_AWS_18:Account CloudTrail data events must log state access before deployment.
   bucket              = var.state_bucket_name
   force_destroy       = false
   object_lock_enabled = true
   tags                = local.tags
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "state" {
+  bucket = aws_s3_bucket.state.id
+  rule {
+    id     = "abort-incomplete-uploads"
+    status = "Enabled"
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
 }
 
 resource "aws_s3_bucket_public_access_block" "state" {

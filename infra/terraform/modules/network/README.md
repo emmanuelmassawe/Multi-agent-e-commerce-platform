@@ -9,7 +9,7 @@ module "network" {
   source             = "../../modules/network"
   name               = "clos-dev"
   vpc_cidr           = "10.20.0.0/16"
-  availability_zones = ["region-a", "region-b", "region-c"] # replace with actual AZ names
+  availability_zone_ids = ["afs1-az1", "afs1-az2", "afs1-az3"]
   public_cidrs       = ["10.20.0.0/24", "10.20.1.0/24", "10.20.2.0/24"]
   app_cidrs          = ["10.20.10.0/24", "10.20.11.0/24", "10.20.12.0/24"]
   data_cidrs         = ["10.20.20.0/24", "10.20.21.0/24", "10.20.22.0/24"]
@@ -23,4 +23,4 @@ module "network" {
 }
 ```
 
-The local module is versioned with the repository commit. Three NAT gateways avoid a single-AZ egress dependency in staging/production; one is an explicit development cost tradeoff. The module does not create ALB or workload security groups. DNS, route tables and endpoint availability must be confirmed in a real regional plan. The four interface endpoints and NAT gateways have ongoing charges; cost is **not measured yet**.
+The local module is versioned with the repository commit. Three NAT gateways avoid a single-AZ egress dependency in staging/production; one is an explicit development cost tradeoff. The module closes the default security group and sends VPC flow logs to CloudWatch for a provisional 365 days; the owner must review that operational retention before deployment. The module does not create ALB or workload security groups. DNS, route tables and endpoint availability must be confirmed in a real regional plan. The four interface endpoints, NAT gateways and flow logs have ongoing charges; cost is **not measured yet**.

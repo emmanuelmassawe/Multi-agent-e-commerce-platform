@@ -8,3 +8,5 @@ This Terraform root creates an S3 state bucket with versioning, object lock, pub
 4. Initialize each environment with the bucket, a distinct `key` (such as `clos/dev/terraform.tfstate`), the approved region and KMS key ARN as private `-backend-config` values. Do not store backend credentials in source files.
 
 The [S3 backend documentation](https://developer.hashicorp.com/terraform/language/backend/s3) recommends bucket versioning and supports S3 lockfiles. Bootstrap does not yet create GitHub OIDC roles or a deployment pipeline; those follow an IAM design review.
+
+The bucket aborts incomplete multipart uploads after seven days; it does not expire state versions. Checkov exceptions are recorded inline for event notifications (no approved destination), cross-region replication (only `af-south-1` is approved), and S3 server access logging (account CloudTrail data events are required before first deployment). These are explicit production blockers, not evidence that the controls already exist.

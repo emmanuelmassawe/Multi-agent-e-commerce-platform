@@ -38,11 +38,12 @@ flowchart TB
     App --> Secrets[Future Secrets Manager / KMS]
     App --> Obs[Future OTel / metrics / tracing]
     State[(S3 Terraform state + KMS bootstrap)]
+    ECR[(Private ECR API / web images)] --> App
     Net[3-AZ VPC: public / app / isolated data] --> WAF
     Net --> App
     Net --> Data
   end
 ```
 
-ADR 0023 selects `af-south-1`, ADR 0024 selects ECS Fargate for stateless services, and ADR 0026 selects Amazon MQ RabbitMQ. The Terraform foundation currently defines only the state bootstrap and network; the other AWS boxes are planned, not deployed. Production Qdrant hosting, Langfuse hosting and LLM processing location remain open under ADRs 0025, 0027 and 0028. The data subnets have no Internet route. No AWS plan or apply has been run.
+ADR 0023 selects `af-south-1`, ADR 0024 selects ECS Fargate for stateless services, and ADR 0026 selects Amazon MQ RabbitMQ. The Terraform foundation currently defines the state bootstrap, network and ECR repositories; the other AWS boxes are planned, not deployed. Production Qdrant hosting, Langfuse hosting and LLM processing location remain open under ADRs 0025, 0027 and 0028. The data subnets have no Internet route. No AWS plan or apply has been run.
 

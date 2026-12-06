@@ -6,12 +6,12 @@ variable "vpc_cidr" {
   type = string
 }
 
-variable "availability_zones" {
+variable "availability_zone_ids" {
   type = list(string)
 
   validation {
-    condition     = length(var.availability_zones) == 3 && length(distinct(var.availability_zones)) == 3
-    error_message = "Exactly three distinct availability zones are required."
+    condition     = length(var.availability_zone_ids) == 3 && length(distinct(var.availability_zone_ids)) == 3
+    error_message = "Exactly three distinct availability zone IDs are required."
   }
 }
 
@@ -53,4 +53,10 @@ variable "nat_gateway_count" {
 
 variable "tags" {
   type = map(string)
+}
+
+variable "flow_log_retention_days" {
+  type        = number
+  description = "Provisional operational flow-log retention; review before deployment."
+  default     = 365
 }
