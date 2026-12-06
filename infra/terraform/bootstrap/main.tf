@@ -31,7 +31,7 @@ resource "aws_kms_alias" "state" {
 
 resource "aws_s3_bucket" "state" {
   # checkov:skip=CKV2_AWS_62:No event destination is approved for the bootstrap state bucket yet.
-  # checkov:skip=CKV_AWS_144:Only af-south-1 is approved; cross-region replication requires a residency ADR.
+  # checkov:skip=CKV_AWS_144:Only eu-north-1 is approved; cross-region replication requires a residency ADR.
   # checkov:skip=CKV_AWS_18:Account CloudTrail data events must log state access before deployment.
   bucket              = var.state_bucket_name
   force_destroy       = false

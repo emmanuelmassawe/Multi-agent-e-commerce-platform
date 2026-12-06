@@ -1,6 +1,6 @@
 # CLOS AWS infrastructure foundation
 
-Phase 11 starts with ADRs [0023-0028](../../docs/adr/index.md), a [state bootstrap](bootstrap/README.md), a [three-AZ network module](modules/network/README.md), and [private ECR repositories](modules/ecr/README.md) reused by `envs/dev`, `envs/staging` and `envs/prod`. This is a foundation only: it does not yet create an API endpoint or a production data plane. The owner approved `af-south-1` in ADR 0023; every root requires that region explicitly with no default. Specific merchant countries and production data-processing review remain open. The Qdrant storage conflict is recorded in [ADR 0025](../../docs/adr/0025-qdrant-aws-hosting.md).
+Phase 11 starts with ADRs [0023-0029](../../docs/adr/index.md), a [state bootstrap](bootstrap/README.md), a [three-AZ network module](modules/network/README.md), and [private ECR repositories](modules/ecr/README.md) reused by `envs/dev`, `envs/staging` and `envs/prod`. This is a foundation only: it does not yet create an API endpoint or a production data plane. The owner selected `eu-north-1` in [ADR 0029](../../docs/adr/0029-eu-north-1-region.md); every root requires that region explicitly with no default. Specific merchant countries and production data-processing review remain open. The Qdrant storage conflict is recorded in [ADR 0025](../../docs/adr/0025-qdrant-aws-hosting.md).
 
 ## Local validation
 
@@ -18,7 +18,7 @@ terraform -chdir=infra/terraform/bootstrap init -backend=false -input=false
 terraform -chdir=infra/terraform/bootstrap validate
 ```
 
-`init -backend=false` verifies module/provider configuration locally and does not connect to a state bucket. A real plan requires AWS account access, a remote state bucket, KMS key, permissions and valid private variables for the approved `af-south-1` region. The [bootstrap runbook](bootstrap/README.md) explains the state transition. Do not run `apply` on any real account from this phase; the owner's Phase 11 prompt explicitly requires stopping after a reviewable plan.
+`init -backend=false` verifies module/provider configuration locally and does not connect to a state bucket. A real plan requires AWS account access, a remote state bucket, KMS key, permissions and valid private variables for the approved `eu-north-1` region. The [bootstrap runbook](bootstrap/README.md) explains the state transition. Do not run `apply` on any real account from this phase; the owner's Phase 11 prompt explicitly requires stopping after a reviewable plan.
 
 ## Environment plan procedure
 

@@ -1,6 +1,6 @@
 # 0023. AWS region and data residency
 
-- Status: accepted
+- Status: superseded by [0029](0029-eu-north-1-region.md)
 - Date: 2026-12-02
 
 ## Context

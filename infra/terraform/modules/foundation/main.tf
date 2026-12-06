@@ -2,7 +2,7 @@ module "network" {
   source                = "../network"
   name                  = "clos-${var.environment}"
   vpc_cidr              = var.vpc_cidr
-  availability_zone_ids = ["afs1-az1", "afs1-az2", "afs1-az3"]
+  availability_zone_ids = ["eun1-az1", "eun1-az2", "eun1-az3"]
   public_cidrs          = var.public_cidrs
   app_cidrs             = var.app_cidrs
   data_cidrs            = var.data_cidrs

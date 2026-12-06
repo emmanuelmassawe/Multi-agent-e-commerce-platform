@@ -1,4 +1,4 @@
 # Copy outside source control only with approved account access.
-aws_region  = "af-south-1"
+aws_region  = "eu-north-1"
 owner       = "REPLACE_WITH_OWNER"
 cost_center = "REPLACE_WITH_COST_CENTER"
