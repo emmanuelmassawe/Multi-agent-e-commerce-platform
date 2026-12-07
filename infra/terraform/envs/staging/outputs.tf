@@ -17,3 +17,7 @@ output "data_subnet_ids" {
 output "ecr_repository_urls" {
   value = module.foundation.ecr_repository_urls
 }
+
+output "ecs_cluster_arn" {
+  value = module.foundation.ecs_cluster_arn
+}

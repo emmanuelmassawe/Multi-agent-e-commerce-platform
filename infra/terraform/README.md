@@ -1,6 +1,6 @@
 # CLOS AWS infrastructure foundation
 
-Phase 11 starts with ADRs [0023-0029](../../docs/adr/index.md), a [state bootstrap](bootstrap/README.md), a [three-AZ network module](modules/network/README.md), and [private ECR repositories](modules/ecr/README.md) reused by `envs/dev`, `envs/staging` and `envs/prod`. This is a foundation only: it does not yet create an API endpoint or a production data plane. The owner selected `eu-north-1` in [ADR 0029](../../docs/adr/0029-eu-north-1-region.md); every root requires that region explicitly with no default. Specific merchant countries and production data-processing review remain open. The Qdrant storage conflict is recorded in [ADR 0025](../../docs/adr/0025-qdrant-aws-hosting.md).
+Phase 11 starts with ADRs [0023-0029](../../docs/adr/index.md), a [state bootstrap](bootstrap/README.md), a [three-AZ network module](modules/network/README.md), [private ECR repositories](modules/ecr/README.md) and an [ECS Fargate cluster](modules/ecs-cluster/README.md) reused by `envs/dev`, `envs/staging` and `envs/prod`. This is a foundation only: it does not yet create an API endpoint or a production data plane. The owner selected `eu-north-1` in [ADR 0029](../../docs/adr/0029-eu-north-1-region.md); every root requires that region explicitly with no default. Specific merchant countries and production data-processing review remain open. The Qdrant storage conflict is recorded in [ADR 0025](../../docs/adr/0025-qdrant-aws-hosting.md).
 
 ## Local validation
 

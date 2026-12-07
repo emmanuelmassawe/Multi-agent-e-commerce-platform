@@ -15,3 +15,9 @@ module "ecr" {
   name_prefix = "clos-${var.environment}"
   tags        = var.tags
 }
+
+module "ecs_cluster" {
+  source = "../ecs-cluster"
+  name   = "clos-${var.environment}"
+  tags   = var.tags
+}
