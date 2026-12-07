@@ -8,6 +8,44 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 BUCKETS = (0.1, 0.5, 1, 5, 15, 60, 300, 1800, 86400)
 
+RUN_DURATION_QUERY = text("""
+    SELECT agent_name, status, count(*), sum(seconds),
+           count(*) FILTER (WHERE seconds <= :bucket_0),
+           count(*) FILTER (WHERE seconds <= :bucket_1),
+           count(*) FILTER (WHERE seconds <= :bucket_2),
+           count(*) FILTER (WHERE seconds <= :bucket_3),
+           count(*) FILTER (WHERE seconds <= :bucket_4),
+           count(*) FILTER (WHERE seconds <= :bucket_5),
+           count(*) FILTER (WHERE seconds <= :bucket_6),
+           count(*) FILTER (WHERE seconds <= :bucket_7),
+           count(*) FILTER (WHERE seconds <= :bucket_8)
+    FROM (
+        SELECT agent_name, status, extract(epoch FROM updated_at-created_at) AS seconds
+        FROM agent_runs WHERE tenant_id=:tenant AND status IN
+        ('completed','failed','cancelled','budget_exceeded')
+    ) s GROUP BY 1,2
+""")
+
+APPROVAL_LATENCY_QUERY = text("""
+    SELECT agent_name, status, count(*), sum(seconds),
+           count(*) FILTER (WHERE seconds <= :bucket_0),
+           count(*) FILTER (WHERE seconds <= :bucket_1),
+           count(*) FILTER (WHERE seconds <= :bucket_2),
+           count(*) FILTER (WHERE seconds <= :bucket_3),
+           count(*) FILTER (WHERE seconds <= :bucket_4),
+           count(*) FILTER (WHERE seconds <= :bucket_5),
+           count(*) FILTER (WHERE seconds <= :bucket_6),
+           count(*) FILTER (WHERE seconds <= :bucket_7),
+           count(*) FILTER (WHERE seconds <= :bucket_8)
+    FROM (
+        SELECT r.agent_name, a.status,
+               extract(epoch FROM a.decided_at-a.created_at) AS seconds
+        FROM approval_requests a JOIN agent_runs r
+        ON r.id=a.agent_run_id AND r.tenant_id=a.tenant_id
+        WHERE a.tenant_id=:tenant AND a.decided_at IS NOT NULL
+    ) s GROUP BY 1,2
+""")
+
 
 class OperationalMetrics:
     def __init__(self) -> None:
@@ -113,31 +151,14 @@ class OperationalMetrics:
         ).tuples():
             self.pending.add_metric([tid, agent], count)
         # Each query returns one row per agent/outcome, independent of history length.
-        for source, histogram, counter in (
-            (
-                """SELECT agent_name,status,extract(epoch FROM updated_at-created_at) AS seconds
-                FROM agent_runs WHERE tenant_id=:tenant AND status IN
-                ('completed','failed','cancelled','budget_exceeded')""",
-                self.duration,
-                self.runs,
-            ),
-            (
-                """SELECT r.agent_name,a.status,
-                       extract(epoch FROM a.decided_at-a.created_at) AS seconds
-                FROM approval_requests a JOIN agent_runs r
-                ON r.id=a.agent_run_id AND r.tenant_id=a.tenant_id
-                WHERE a.tenant_id=:tenant AND a.decided_at IS NOT NULL""",
-                self.latency,
-                self.decisions,
-            ),
+        histogram_params: dict[str, UUID | float | int] = {"tenant": tenant}
+        histogram_params.update({f"bucket_{i}": bound for i, bound in enumerate(BUCKETS)})
+        for query, histogram, counter in (
+            (RUN_DURATION_QUERY, self.duration, self.runs),
+            (APPROVAL_LATENCY_QUERY, self.latency, self.decisions),
         ):
-            bounds = ", ".join(f"count(*) FILTER (WHERE seconds <= {b})" for b in BUCKETS)
-            query = (
-                f"SELECT agent_name,status,count(*),sum(seconds),{bounds} "
-                f"FROM ({source}) s GROUP BY 1,2"
-            )
             for agent, outcome, count, total, *counts in (
-                await db.execute(text(query), params)
+                await db.execute(query, histogram_params)
             ).tuples():
                 labels = [tid, agent, outcome]
                 buckets = [(str(b), n) for b, n in zip(BUCKETS, counts, strict=True)]
