@@ -53,7 +53,7 @@ email, phone-number, and credential-shaped strings and is not sufficient for unr
 | Redis | The namespaced session key identifies tenant/customer. The summary contains personal text and an opaque revision stamp. TTL is 15 minutes. Erasure removes the key. |
 | Audit logs | Export and mutation records retain internal identifiers and timestamps. Drift details contain counts. They exclude message and document text. |
 
-Private export and deletion are documented in the [customer memory runbook](../runbooks/customer-memory.md). No business retention period or backup-erasure policy has been supplied for production.
+Private export and deletion are documented in the [customer memory runbook](../runbooks/customer-memory.md). The application S3 buckets have a 30-day lifecycle decision; a complete production retention schedule and backup-erasure policy across all stores remain pending.
 
 ## Async delivery
 

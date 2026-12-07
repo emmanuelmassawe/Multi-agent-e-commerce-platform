@@ -29,6 +29,8 @@ jobs:
             terraform -chdir="$root" init -backend=false -input=false -lockfile=readonly
             terraform -chdir="$root" validate -no-color
           done
+      - name: Test account budget without AWS credentials
+        run: terraform -chdir=infra/terraform/bootstrap test -no-color
       - uses: terraform-linters/setup-tflint@v6.3.2
         with:
           tflint_version: v0.63.0
