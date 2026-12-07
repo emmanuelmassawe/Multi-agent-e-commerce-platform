@@ -10,7 +10,7 @@ MONTHLY_BUDGET_USD = Decimal("20")
 
 
 def report_monthly_cost(path: Path) -> Decimal:
-    """Read a complete USD Infracost breakdown, rejecting unknown prices."""
+    """Read a complete USD Infracost report, rejecting unknown prices."""
     try:
         report = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
@@ -20,20 +20,32 @@ def report_monthly_cost(path: Path) -> Decimal:
     summary = report.get("summary")
     if not isinstance(summary, dict):
         raise ValueError(f"{path}: Infracost resource coverage summary is missing")
-    for field in ("totalUnsupportedResources", "totalNoPriceResources"):
-        count = summary.get(field)
-        if not isinstance(count, int) or count < 0:
-            raise ValueError(f"{path}: {field} is missing or invalid")
-        if count:
-            raise ValueError(f"{path}: {field} is {count}; estimate is incomplete")
+    if "totalMonthlyCost" in report:
+        for field in ("totalUnsupportedResources", "totalNoPriceResources"):
+            count = summary.get(field)
+            if not isinstance(count, int) or count < 0:
+                raise ValueError(f"{path}: {field} is missing or invalid")
+            if count:
+                raise ValueError(f"{path}: {field} is {count}; estimate is incomplete")
+        raw_cost = report["totalMonthlyCost"]
+    else:
+        resources = summary.get("resources")
+        costed = summary.get("costed_resources")
+        free = summary.get("free_resources")
+        if not all(isinstance(count, int) and count >= 0 for count in (resources, costed, free)):
+            raise ValueError(f"{path}: Infracost resource coverage counts are missing or invalid")
+        assert isinstance(resources, int) and isinstance(costed, int) and isinstance(free, int)
+        if costed + free != resources:
+            raise ValueError(f"{path}: unpriced resources make the estimate incomplete")
+        raw_cost = summary.get("total_monthly_cost")
     if not report.get("projects"):
         raise ValueError(f"{path}: Infracost report contains no projects")
     try:
-        cost = Decimal(str(report["totalMonthlyCost"]))
-    except (KeyError, InvalidOperation) as exc:
-        raise ValueError(f"{path}: totalMonthlyCost is missing or invalid") from exc
+        cost = Decimal(str(raw_cost))
+    except InvalidOperation as exc:
+        raise ValueError(f"{path}: monthly cost is missing or invalid") from exc
     if not cost.is_finite() or cost < 0:
-        raise ValueError(f"{path}: totalMonthlyCost must be finite and nonnegative")
+        raise ValueError(f"{path}: monthly cost must be finite and nonnegative")
     return cost
 
 

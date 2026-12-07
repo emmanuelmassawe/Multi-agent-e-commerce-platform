@@ -57,3 +57,25 @@ def test_accepts_complete_report_within_target(tmp_path: Path) -> None:
     report = write_report(tmp_path / "dev.json", "20")
 
     assert report_monthly_cost(report) == Decimal("20")
+
+
+def test_accepts_v2_scan_and_rejects_unpriced_resources(tmp_path: Path) -> None:
+    report = tmp_path / "v2.json"
+    summary: dict[str, int | str] = {
+        "resources": 2,
+        "costed_resources": 1,
+        "free_resources": 1,
+        "total_monthly_cost": "19.25",
+    }
+    payload = {
+        "currency": "USD",
+        "projects": [{"name": "dev"}],
+        "summary": summary,
+    }
+    report.write_text(json.dumps(payload), encoding="utf-8")
+    assert report_monthly_cost(report) == Decimal("19.25")
+
+    summary["free_resources"] = 0
+    report.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="estimate incomplete"):
+        report_monthly_cost(report)
