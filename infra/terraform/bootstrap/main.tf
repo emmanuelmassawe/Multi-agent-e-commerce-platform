@@ -110,3 +110,30 @@ resource "aws_s3_bucket_policy" "state" {
 
   depends_on = [aws_s3_bucket_public_access_block.state]
 }
+
+# Account-wide planning target; AWS Budgets alerts do not stop spending.
+resource "aws_budgets_budget" "monthly_account" {
+  name         = "clos-monthly-account-cost"
+  budget_type  = "COST"
+  limit_amount = "20"
+  limit_unit   = "USD"
+  time_unit    = "MONTHLY"
+
+  cost_types {
+    include_credit = false
+    include_refund = false
+  }
+
+  dynamic "notification" {
+    for_each = var.budget_alert_email == null ? [] : [80, 100]
+    content {
+      comparison_operator        = "GREATER_THAN"
+      notification_type          = "ACTUAL"
+      threshold                  = notification.value
+      threshold_type             = "PERCENTAGE"
+      subscriber_email_addresses = [var.budget_alert_email]
+    }
+  }
+
+  tags = local.tags
+}

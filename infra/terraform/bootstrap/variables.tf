@@ -20,3 +20,14 @@ variable "owner" {
 variable "cost_center" {
   type = string
 }
+
+variable "budget_alert_email" {
+  type        = string
+  description = "Optional address for 80% and 100% actual-cost alerts on the USD 20 account budget."
+  default     = null
+
+  validation {
+    condition     = var.budget_alert_email == null || can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", var.budget_alert_email))
+    error_message = "Provide a valid email address or leave it unset."
+  }
+}

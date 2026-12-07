@@ -1,4 +1,4 @@
-# Private application object storage; Terraform state remains in the bootstrap bucket.
+# Private application object storage; retention follows ADR 0030.
 data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
 
@@ -85,10 +85,24 @@ resource "aws_s3_bucket_lifecycle_configuration" "storage" {
   for_each = local.bucket_purposes
   bucket   = aws_s3_bucket.storage[each.key].id
   rule {
-    id     = "abort-incomplete-uploads"
+    id     = "expire-objects-and-incomplete-uploads"
     status = "Enabled"
+    expiration {
+      days = 30
+    }
+    noncurrent_version_expiration {
+      noncurrent_days = 1
+    }
     abort_incomplete_multipart_upload {
       days_after_initiation = 7
+    }
+  }
+
+  rule {
+    id     = "remove-expired-delete-markers"
+    status = "Enabled"
+    expiration {
+      expired_object_delete_marker = true
     }
   }
 }
