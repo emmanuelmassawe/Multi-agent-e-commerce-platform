@@ -18,7 +18,7 @@ terraform -chdir=infra/terraform/bootstrap init -backend=false -input=false
 terraform -chdir=infra/terraform/bootstrap validate
 ```
 
-`init -backend=false` verifies module/provider configuration locally and does not connect to a state bucket. A real plan requires AWS account access, a remote state bucket, KMS key, permissions and valid private variables for the approved `eu-north-1` region. The [bootstrap runbook](bootstrap/README.md) explains the state transition. Do not run `apply` on any real account from this phase; the owner's Phase 11 prompt explicitly requires stopping after a reviewable plan.
+`init -backend=false` verifies module/provider configuration locally and does not connect to a state bucket. On 2026-12-07 the owner ran the bootstrap plan against the approved `eu-north-1` account; it proposed nine additions and no changes or destroys. The bootstrap state bucket and KMS key do not exist yet. Environment plans still require remote state, permissions and valid private variables. The [bootstrap runbook](bootstrap/README.md) explains the state transition. Do not run `apply` on any real account from this phase; the owner's Phase 11 prompt explicitly requires stopping after a reviewable plan.
 
 ## Environment plan procedure
 
