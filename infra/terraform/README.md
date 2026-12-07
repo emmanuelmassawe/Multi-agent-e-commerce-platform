@@ -6,6 +6,8 @@ Phase 11 starts with ADRs [0023-0029](../../docs/adr/index.md), a [state bootstr
 
 Use Terraform 1.17.2 and AWS provider 6.74.0. From the repository root:
 
+Each root commits a provider lock file with checksums for both `windows_amd64` (local development) and `linux_amd64` (GitHub Actions). When changing a provider version, regenerate each root's lock file with `terraform providers lock -platform=windows_amd64 -platform=linux_amd64`, review the signed checksums, and keep CI's `-lockfile=readonly` verification enabled.
+
 ```powershell
 terraform fmt -check -recursive infra/terraform
 terraform -chdir=infra/terraform/envs/dev init -backend=false -input=false
