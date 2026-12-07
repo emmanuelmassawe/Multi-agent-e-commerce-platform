@@ -21,3 +21,9 @@ module "ecs_cluster" {
   name   = "clos-${var.environment}"
   tags   = var.tags
 }
+
+module "s3" {
+  source      = "../s3"
+  environment = var.environment
+  tags        = var.tags
+}

@@ -93,6 +93,8 @@ The owner has not supplied production traffic, availability, RPO, RTO, backup re
 
 ## Phase 11 AWS foundation
 
+The application S3 buckets for documents, reports and backups are defined without object expiration because the owner has not supplied an approved retention schedule. The seven-day incomplete multipart cleanup is an operational hygiene setting, not a customer-data retention rule. Bucket versioning does not satisfy backup retention or data-subject erasure by itself. Account CloudTrail data events, notification destinations, IAM grants and restore/erase drills remain required before storing customer data.
+
 All three owner files under `docs/my-docs/` were read on 2026-12-02. The requirements and business-rule files are still templates; they do not specify merchant countries, data residency, traffic, budget, retention, or RPO/RTO. The owner initially approved `af-south-1`, which ADR 0023 records; ADR 0029 later superseded it. No AWS resources are to be applied from this work without approved account setup and a reviewed plan.
 
 The owner subsequently identified **Africa** as the broad geography and initially approved AWS Africa (Cape Town), `af-south-1`, for the infrastructure region. ADR 0023 records that historical decision and is superseded by ADR 0029. Specific merchant/customer countries and country-level legal review are still pending; the region selection alone does not authorize production personal-data processing.

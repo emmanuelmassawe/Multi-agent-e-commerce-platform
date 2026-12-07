@@ -35,7 +35,7 @@ flowchart TB
     Cluster[ECS Fargate cluster with Container Insights] --> App
     App --> Data[(Future private RDS / Redis / Amazon MQ)]
     App --> Vector[(Qdrant hosting pending ADR 0025)]
-    App --> S3[(Future encrypted S3 documents and backups)]
+    App --> S3[(Private KMS-encrypted S3 documents / reports / backups)]
     App --> Secrets[Future Secrets Manager / KMS]
     App --> Obs[Future OTel / metrics / tracing]
     State[(S3 Terraform state + KMS bootstrap)]
@@ -46,5 +46,5 @@ flowchart TB
   end
 ```
 
-ADR 0029 selects `eu-north-1` and supersedes ADR 0023. ADR 0024 selects ECS Fargate for stateless services, and ADR 0026 selects Amazon MQ RabbitMQ. The Terraform foundation currently defines the state bootstrap, network, ECR repositories and ECS Fargate cluster; ECS services and the other AWS boxes are planned, not deployed. Production Qdrant hosting, Langfuse hosting and LLM processing location remain open under ADRs 0025, 0027 and 0028. The data subnets have no Internet route. The owner ran an account-backed bootstrap plan on 2026-12-07; no apply has run.
+ADR 0029 selects `eu-north-1` and supersedes ADR 0023. ADR 0024 selects ECS Fargate for stateless services, and ADR 0026 selects Amazon MQ RabbitMQ. The Terraform foundation currently defines the state bootstrap, network, ECR repositories, ECS Fargate cluster and private application S3 buckets; ECS services and the other AWS boxes are planned, not deployed. Production Qdrant hosting, Langfuse hosting and LLM processing location remain open under ADRs 0025, 0027 and 0028. The data subnets have no Internet route. The owner ran an account-backed bootstrap plan on 2026-12-07; no apply has run.
 

@@ -21,3 +21,15 @@ output "ecr_repository_urls" {
 output "ecs_cluster_arn" {
   value = module.ecs_cluster.cluster_arn
 }
+
+output "storage_bucket_names" {
+  value = module.s3.bucket_names
+}
+
+output "storage_bucket_arns" {
+  value = module.s3.bucket_arns
+}
+
+output "storage_kms_key_arn" {
+  value = module.s3.kms_key_arn
+}
