@@ -1,0 +1,7 @@
+version: "0.3"
+currency: USD
+projects:
+  - path: infra/terraform/bootstrap
+    name: clos-bootstrap
+  - path: infra/terraform/envs/dev
+    name: clos-dev

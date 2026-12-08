@@ -12,11 +12,27 @@ MONTHLY_BUDGET_USD = Decimal("20")
 def report_monthly_cost(path: Path) -> Decimal:
     """Read a complete USD Infracost report, rejecting unknown prices."""
     try:
-        report = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        content = path.read_bytes()
+        encoding = "utf-16" if content.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig"
+        report = json.loads(content.decode(encoding))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise ValueError(f"{path}: cannot read Infracost JSON: {exc}") from exc
     if not isinstance(report, dict) or report.get("currency") != "USD":
         raise ValueError(f"{path}: Infracost currency must be USD")
+    projects = report.get("projects")
+    if not isinstance(projects, list) or not projects:
+        raise ValueError(f"{path}: Infracost report contains no projects")
+    for project in projects:
+        if not isinstance(project, dict):
+            raise ValueError(f"{path}: invalid Infracost project")
+        diagnostics = project.get("diagnostics", [])
+        if not isinstance(diagnostics, list):
+            raise ValueError(f"{path}: invalid Infracost diagnostics")
+        if any(
+            isinstance(diagnostic, dict) and diagnostic.get("severity") == "critical"
+            for diagnostic in diagnostics
+        ):
+            raise ValueError(f"{path}: critical Infracost diagnostic; estimate is incomplete")
     summary = report.get("summary")
     if not isinstance(summary, dict):
         raise ValueError(f"{path}: Infracost resource coverage summary is missing")
@@ -35,11 +51,11 @@ def report_monthly_cost(path: Path) -> Decimal:
         if not all(isinstance(count, int) and count >= 0 for count in (resources, costed, free)):
             raise ValueError(f"{path}: Infracost resource coverage counts are missing or invalid")
         assert isinstance(resources, int) and isinstance(costed, int) and isinstance(free, int)
+        if resources == 0:
+            raise ValueError(f"{path}: no resources were priced or classified")
         if costed + free != resources:
             raise ValueError(f"{path}: unpriced resources make the estimate incomplete")
         raw_cost = summary.get("total_monthly_cost")
-    if not report.get("projects"):
-        raise ValueError(f"{path}: Infracost report contains no projects")
     try:
         cost = Decimal(str(raw_cost))
     except InvalidOperation as exc:

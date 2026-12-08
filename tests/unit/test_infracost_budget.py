@@ -79,3 +79,38 @@ def test_accepts_v2_scan_and_rejects_unpriced_resources(tmp_path: Path) -> None:
     report.write_text(json.dumps(payload), encoding="utf-8")
     with pytest.raises(ValueError, match="estimate incomplete"):
         report_monthly_cost(report)
+
+
+def test_rejects_zero_cost_scan_with_critical_diagnostic(tmp_path: Path) -> None:
+    report = tmp_path / "failed-scan.json"
+    report.write_text(
+        json.dumps(
+            {
+                "currency": "USD",
+                "projects": [
+                    {
+                        "project_name": "dev",
+                        "diagnostics": [
+                            {"severity": "critical", "message": "Local module could not be loaded"}
+                        ],
+                    }
+                ],
+                "summary": {
+                    "resources": 0,
+                    "costed_resources": 0,
+                    "free_resources": 0,
+                    "total_monthly_cost": "0",
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="critical Infracost diagnostic"):
+        report_monthly_cost(report)
+
+
+def test_reads_powershell_utf16_report(tmp_path: Path) -> None:
+    report = write_report(tmp_path / "powershell.json", "1.25")
+    report.write_text(report.read_text(encoding="utf-8"), encoding="utf-16")
+
+    assert report_monthly_cost(report) == Decimal("1.25")
