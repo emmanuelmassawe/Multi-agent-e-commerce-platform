@@ -46,9 +46,14 @@ variable "nat_gateway_count" {
   type = number
 
   validation {
-    condition     = contains([1, 3], var.nat_gateway_count)
-    error_message = "Use one NAT gateway for development or three for multi-AZ environments."
+    condition     = contains([0, 1, 3], var.nat_gateway_count)
+    error_message = "Use zero NAT gateways for an idle network, one for development egress, or three for multi-AZ egress."
   }
+}
+
+variable "enable_interface_endpoints" {
+  type        = bool
+  description = "Create private ECR, Logs and Secrets Manager endpoints when private application workloads are enabled."
 }
 
 variable "tags" {

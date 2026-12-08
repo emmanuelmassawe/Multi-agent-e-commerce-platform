@@ -55,6 +55,19 @@ def report_monthly_cost(path: Path) -> Decimal:
             raise ValueError(f"{path}: no resources were priced or classified")
         if costed + free != resources:
             raise ValueError(f"{path}: unpriced resources make the estimate incomplete")
+        listed_resources = []
+        for project in projects:
+            project_resources = project.get("resources")
+            if not isinstance(project_resources, list):
+                raise ValueError(f"{path}: project resource coverage is missing")
+            listed_resources.extend(project_resources)
+        if len(listed_resources) != resources:
+            raise ValueError(f"{path}: project resource count does not match summary")
+        if any(
+            not isinstance(resource, dict) or resource.get("is_supported") is not True
+            for resource in listed_resources
+        ):
+            raise ValueError(f"{path}: unsupported resources make the estimate incomplete")
         raw_cost = summary.get("total_monthly_cost")
     try:
         cost = Decimal(str(raw_cost))

@@ -41,10 +41,12 @@ flowchart TB
     State[(S3 Terraform state + KMS bootstrap)]
     ECR[(Private ECR API / web images)] --> App
     Net[3-AZ VPC: public / app / isolated data] --> WAF
-    Net --> App
+    Net --> DevIdle[Dev foundation: no NAT, interface endpoints or ECS tasks]
+    Net --> Egress[Staging / prod: NAT and interface endpoints]
+    Egress --> App
     Net --> Data
   end
 ```
 
-ADR 0029 selects `eu-north-1` and supersedes ADR 0023. ADR 0024 selects ECS Fargate for stateless services, and ADR 0026 selects Amazon MQ RabbitMQ. The Terraform foundation currently defines the state bootstrap, network, ECR repositories, ECS Fargate cluster and private application S3 buckets; ECS services and the other AWS boxes are planned, not deployed. Production Qdrant hosting, Langfuse hosting and LLM processing location remain open under ADRs 0025, 0027 and 0028. The data subnets have no Internet route. The owner ran an account-backed bootstrap plan on 2026-12-07; no apply has run.
+ADR 0029 selects `eu-north-1` and supersedes ADR 0023. ADR 0024 selects ECS Fargate for stateless services, and ADR 0026 selects Amazon MQ RabbitMQ. [ADR 0031](../adr/0031-idle-dev-network-cost.md) defers NAT and interface endpoints in dev until private workloads exist; no ECS task can run in that idle configuration. The Terraform foundation currently defines the state bootstrap, network, ECR repositories, ECS Fargate cluster and private application S3 buckets; ECS services and the other AWS boxes are planned, not deployed. Production Qdrant hosting, Langfuse hosting and LLM processing location remain open under ADRs 0025, 0027 and 0028. The data subnets have no Internet route. The owner ran an account-backed bootstrap plan on 2026-12-07; no apply has run.
 

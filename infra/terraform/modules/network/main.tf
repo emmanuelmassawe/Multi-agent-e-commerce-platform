@@ -181,7 +181,7 @@ resource "aws_route_table" "app" {
 }
 
 resource "aws_route" "app_ipv4" {
-  count                  = 3
+  count                  = var.nat_gateway_count == 0 ? 0 : 3
   route_table_id         = aws_route_table.app[count.index].id
   destination_cidr_block = "0.0.0.0/0"
   nat_gateway_id         = aws_nat_gateway.this[var.nat_gateway_count == 1 ? 0 : count.index].id
@@ -214,6 +214,7 @@ resource "aws_vpc_endpoint" "s3" {
 }
 
 resource "aws_security_group" "endpoints" {
+  count                  = var.enable_interface_endpoints ? 1 : 0
   name_prefix            = "${var.name}-endpoints-"
   description            = "HTTPS only from private application subnets"
   vpc_id                 = aws_vpc.this.id
@@ -222,8 +223,8 @@ resource "aws_security_group" "endpoints" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "endpoints_https" {
-  count             = 3
-  security_group_id = aws_security_group.endpoints.id
+  count             = var.enable_interface_endpoints ? 3 : 0
+  security_group_id = aws_security_group.endpoints[0].id
   cidr_ipv4         = var.app_cidrs[count.index]
   from_port         = 443
   to_port           = 443
@@ -232,12 +233,12 @@ resource "aws_vpc_security_group_ingress_rule" "endpoints_https" {
 }
 
 resource "aws_vpc_endpoint" "interface" {
-  for_each            = toset(["ecr.api", "ecr.dkr", "logs", "secretsmanager"])
+  for_each            = var.enable_interface_endpoints ? toset(["ecr.api", "ecr.dkr", "logs", "secretsmanager"]) : toset([])
   vpc_id              = aws_vpc.this.id
   service_name        = "com.amazonaws.${data.aws_region.current.region}.${each.key}"
   vpc_endpoint_type   = "Interface"
   private_dns_enabled = true
   subnet_ids          = aws_subnet.app[*].id
-  security_group_ids  = [aws_security_group.endpoints.id]
+  security_group_ids  = [aws_security_group.endpoints[0].id]
   tags                = merge(var.tags, { Name = "${var.name}-${replace(each.key, ".", "-")}" })
 }

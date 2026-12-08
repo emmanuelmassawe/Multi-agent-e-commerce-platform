@@ -69,7 +69,15 @@ def test_accepts_v2_scan_and_rejects_unpriced_resources(tmp_path: Path) -> None:
     }
     payload = {
         "currency": "USD",
-        "projects": [{"name": "dev"}],
+        "projects": [
+            {
+                "name": "dev",
+                "resources": [
+                    {"is_supported": True, "is_free": False},
+                    {"is_supported": True, "is_free": True},
+                ],
+            }
+        ],
         "summary": summary,
     }
     report.write_text(json.dumps(payload), encoding="utf-8")
@@ -78,6 +86,28 @@ def test_accepts_v2_scan_and_rejects_unpriced_resources(tmp_path: Path) -> None:
     summary["free_resources"] = 0
     report.write_text(json.dumps(payload), encoding="utf-8")
     with pytest.raises(ValueError, match="estimate incomplete"):
+        report_monthly_cost(report)
+
+
+def test_rejects_v2_unsupported_resource_hidden_in_costed_count(tmp_path: Path) -> None:
+    report = tmp_path / "unsupported.json"
+    report.write_text(
+        json.dumps(
+            {
+                "currency": "USD",
+                "projects": [{"resources": [{"is_supported": False, "is_free": False}]}],
+                "summary": {
+                    "resources": 1,
+                    "costed_resources": 1,
+                    "free_resources": 0,
+                    "total_monthly_cost": "127.56",
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(ValueError, match="unsupported resources"):
         report_monthly_cost(report)
 
 

@@ -15,5 +15,5 @@ output "data_subnet_ids" {
 }
 
 output "endpoint_security_group_id" {
-  value = aws_security_group.endpoints.id
+  value = var.enable_interface_endpoints ? aws_security_group.endpoints[0].id : null
 }
