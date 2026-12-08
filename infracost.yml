@@ -3,5 +3,16 @@ currency: USD
 projects:
   - path: infra/terraform/bootstrap
     name: clos-bootstrap
+    terraform:
+      vars:
+        aws_region: eu-north-1
+        state_bucket_name: clos-infracost-estimate-placeholder
+        owner: emma
+        cost_center: portfolio
   - path: infra/terraform/envs/dev
     name: clos-dev
+    terraform:
+      vars:
+        aws_region: eu-north-1
+        owner: emma
+        cost_center: portfolio
