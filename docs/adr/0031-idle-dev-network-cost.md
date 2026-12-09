@@ -7,6 +7,8 @@
 
 The owner set a USD 20 per month target for the entire AWS account and is building a production-grade portfolio. The first dev Terraform plan defines a network, ECR repositories, an ECS cluster and private S3 buckets, but no ECS tasks or services. Its Infracost priced subtotal is already above the account target. No AWS infrastructure has been applied.
 
+The owner explicitly reconfirmed the idle foundation scope on 2026-12-09. No ECS tasks are part of the current AWS dev deployment scope.
+
 ## Decision drivers
 
 Stay within the owner's account target, preserve private app and isolated data subnets, avoid paying for idle network egress, and make the precondition for future private ECS services explicit.
