@@ -20,5 +20,5 @@ The plan-shape script is a narrow safety check. It does not replace inspection o
 - AWS CLI browser login was renewed and the intended account was verified. Recheck immediately before apply because the session can expire.
 - A fresh 18-addition bootstrap plan includes budget email notifications and state access auditing. Its saved plan and local state root are in a private temporary directory.
 - The owner-approved usage profile and reviewed unsupported constructs produce a USD 4.693 priced monthly planning subtotal for bootstrap, idle dev and the existing secret. The narrow review checker passed. This is a scenario, not an AWS spending cap.
-- CloudTrail data-event logging for the state bucket is now defined in Terraform, but it has not been applied or verified.
-- No Terraform apply has been run.
+- Bootstrap apply completed with 18 additions and zero changes or destroys. The S3 state and audit buckets, KMS key, USD 20 budget and CloudTrail trail were created.
+- Bootstrap state remains in the private temporary local root. Terraform backend migration is waiting for a renewed AWS CLI browser login; do not remove that local state or create a dev plan yet.
