@@ -123,6 +123,9 @@ resource "aws_s3_bucket_policy" "audit" {
 }
 
 resource "aws_cloudtrail" "state_data" {
+  # checkov:skip=CKV_AWS_252:No SNS notification destination has been approved for trail delivery.
+  # checkov:skip=CKV_AWS_67:Only eu-north-1 is approved for state and its audit logs.
+  # checkov:skip=CKV2_AWS_10:S3 audit delivery is retained; CloudWatch integration adds usage cost.
   name                          = "clos-terraform-state-data"
   s3_bucket_name                = aws_s3_bucket.audit.id
   kms_key_id                    = aws_kms_key.state.arn

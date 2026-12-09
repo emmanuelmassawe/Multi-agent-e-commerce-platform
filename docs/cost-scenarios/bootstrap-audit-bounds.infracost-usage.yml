@@ -1,0 +1,18 @@
+# Hypothetical bootstrap sensitivity case for pricing, 2026-12-09.
+# These are not observed state/audit usage or AWS-enforced limits.
+# Each bucket gets 1 GB-month and 10,000 requests of each S3 tier;
+# the CloudTrail data-event quantity is 10,000. Revisit after deployment.
+version: 0.1
+resource_usage:
+  aws_s3_bucket.state:
+    standard:
+      storage_gb: 1
+      monthly_tier_1_requests: 10000
+      monthly_tier_2_requests: 10000
+  aws_s3_bucket.audit:
+    standard:
+      storage_gb: 1
+      monthly_tier_1_requests: 10000
+      monthly_tier_2_requests: 10000
+  aws_cloudtrail.state_data:
+    monthly_data_events: 10000
