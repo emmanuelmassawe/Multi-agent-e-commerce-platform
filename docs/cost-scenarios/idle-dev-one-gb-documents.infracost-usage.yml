@@ -1,0 +1,9 @@
+# Hypothetical sensitivity case: all 1 GB of first-month uploads remains stored
+# in the dev documents S3 bucket for a full month. This is not measured usage.
+# It excludes object versions, requests, logs, transfers, ECR and state storage.
+# Do not use this case to authorize deployment or claim a complete account cost.
+version: 0.1
+resource_usage:
+  'module.foundation.module.s3.aws_s3_bucket.storage["documents"]':
+    standard:
+      storage_gb: 1

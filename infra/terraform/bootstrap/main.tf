@@ -14,6 +14,24 @@ data "aws_iam_policy_document" "state_kms" {
       identifiers = ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"]
     }
   }
+
+  # ADR 0032: allow this account's state-access trail to encrypt audit logs.
+  statement {
+    sid       = "AllowCloudTrailStateAudit"
+    actions   = ["kms:GenerateDataKey*", "kms:Decrypt", "kms:DescribeKey"]
+    resources = ["*"]
+    principals {
+      type        = "Service"
+      identifiers = ["cloudtrail.amazonaws.com"]
+    }
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceArn"
+      values = [
+        "arn:aws:cloudtrail:${var.aws_region}:${data.aws_caller_identity.current.account_id}:trail/clos-terraform-state-data",
+      ]
+    }
+  }
 }
 
 resource "aws_kms_key" "state" {

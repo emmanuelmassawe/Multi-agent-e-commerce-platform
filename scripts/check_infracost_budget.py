@@ -9,6 +9,19 @@ from pathlib import Path
 MONTHLY_BUDGET_USD = Decimal("20")
 
 
+def has_price_breakdown(resource: dict[str, object]) -> bool:
+    """Infracost can place priced S3 components inside subresources."""
+    if resource.get("monthly_cost") is not None:
+        return True
+    components = resource.get("cost_components")
+    if isinstance(components, list) and components:
+        return True
+    subresources = resource.get("subresources")
+    return isinstance(subresources, list) and any(
+        isinstance(child, dict) and has_price_breakdown(child) for child in subresources
+    )
+
+
 def report_monthly_cost(path: Path) -> Decimal:
     """Read a complete USD Infracost report, rejecting unknown prices."""
     try:
@@ -69,11 +82,11 @@ def report_monthly_cost(path: Path) -> Decimal:
         ):
             raise ValueError(f"{path}: unsupported resources make the estimate incomplete")
         if any(
-            resource.get("is_free") is not True and resource.get("monthly_cost") is None
+            resource.get("is_free") is not True and not has_price_breakdown(resource)
             for resource in listed_resources
         ):
             raise ValueError(
-                f"{path}: paid resources without monthly prices make the estimate incomplete"
+                f"{path}: paid resources without price breakdowns make the estimate incomplete"
             )
         raw_cost = summary.get("total_monthly_cost")
     try:

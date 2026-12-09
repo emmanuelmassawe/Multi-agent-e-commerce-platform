@@ -117,8 +117,45 @@ def test_rejects_supported_paid_resource_without_monthly_price(tmp_path: Path) -
         encoding="utf-8",
     )
 
-    with pytest.raises(ValueError, match="without monthly prices"):
+    with pytest.raises(ValueError, match="without price breakdowns"):
         report_monthly_cost(report)
+
+
+def test_accepts_supported_s3_price_in_subresource(tmp_path: Path) -> None:
+    report = tmp_path / "s3.json"
+    report.write_text(
+        json.dumps(
+            {
+                "currency": "USD",
+                "projects": [
+                    {
+                        "resources": [
+                            {
+                                "is_supported": True,
+                                "is_free": False,
+                                "subresources": [
+                                    {
+                                        "cost_components": [
+                                            {"name": "Storage", "total_monthly_cost": "0.023"}
+                                        ]
+                                    }
+                                ],
+                            }
+                        ]
+                    }
+                ],
+                "summary": {
+                    "resources": 1,
+                    "costed_resources": 1,
+                    "free_resources": 0,
+                    "total_monthly_cost": "0.023",
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    assert report_monthly_cost(report) == Decimal("0.023")
 
 
 def test_rejects_v2_unsupported_resource_hidden_in_costed_count(tmp_path: Path) -> None:

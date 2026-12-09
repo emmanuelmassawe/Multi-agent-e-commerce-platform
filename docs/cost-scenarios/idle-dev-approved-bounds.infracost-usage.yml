@@ -1,0 +1,33 @@
+# Owner-approved planning bounds for idle dev, 2026-12-09. This is a deliberately
+# conservative sensitivity case, not observed usage or an AWS-enforced quota.
+# Applying each bound to every matching resource overstates the owner's combined
+# 1 GB S3, 1 GB ECR, and 10,000 S3-request limits.
+version: 0.1
+resource_usage:
+  'module.foundation.module.s3.aws_s3_bucket.storage["documents"]':
+    standard:
+      storage_gb: 1
+      monthly_tier_1_requests: 10000
+      monthly_tier_2_requests: 10000
+  'module.foundation.module.s3.aws_s3_bucket.storage["reports"]':
+    standard:
+      storage_gb: 1
+      monthly_tier_1_requests: 10000
+      monthly_tier_2_requests: 10000
+  'module.foundation.module.s3.aws_s3_bucket.storage["backups"]':
+    standard:
+      storage_gb: 1
+      monthly_tier_1_requests: 10000
+      monthly_tier_2_requests: 10000
+  'module.foundation.module.ecr.aws_ecr_repository.runtime["api"]':
+    storage_gb: 1
+  'module.foundation.module.ecr.aws_ecr_repository.runtime["web"]':
+    storage_gb: 1
+  module.foundation.module.network.aws_cloudwatch_log_group.flow_logs:
+    storage_gb: 1
+    monthly_data_ingested_gb: 1
+  aws_data_transfer.eu_north_1:
+    region: eu-north-1
+    monthly_intra_region_gb: 1
+    monthly_outbound_other_regions_gb: 1
+    monthly_outbound_internet_gb: 1

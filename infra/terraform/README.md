@@ -20,7 +20,7 @@ terraform -chdir=infra/terraform/bootstrap init -backend=false -input=false
 terraform -chdir=infra/terraform/bootstrap validate
 ```
 
-`init -backend=false` verifies module/provider configuration locally and does not connect to a state bucket. On 2026-12-07, `fmt -check` and `validate` passed for bootstrap, dev, staging and prod. The owner ran the bootstrap plan against the approved `eu-north-1` account; it proposed nine additions and no changes or destroys. The bootstrap state bucket and KMS key do not exist yet. Environment plans still require remote state, permissions and valid private variables. The [bootstrap runbook](bootstrap/README.md) explains the state transition. Do not run `apply` on any real account from this phase; the owner's Phase 11 prompt explicitly requires stopping after a reviewable plan.
+`init -backend=false` verifies module/provider configuration locally and does not connect to a state bucket. On 2026-12-07, `fmt -check` and `validate` passed for bootstrap, dev, staging and prod. The owner ran an early bootstrap plan against the approved `eu-north-1` account; it proposed nine additions and no changes or destroys, before the budget resource was added. The bootstrap state bucket and KMS key do not exist yet. Environment plans still require remote state, permissions and valid private variables. The owner later authorized applying only bootstrap and idle dev after the [apply runbook](../../docs/runbooks/aws-idle-dev-apply.md) gates pass. Staging and production are outside that authorization.
 
 ## Environment plan procedure
 
