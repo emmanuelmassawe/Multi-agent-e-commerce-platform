@@ -1,0 +1,172 @@
+# Cost-only illustrative HCL. Do not apply; dummy IDs and no security controls.
+provider "aws" {
+  region = "eu-north-1"
+}
+resource "aws_lb" "public" {
+  name               = "clos-live-cost-model"
+  internal           = false
+  load_balancer_type = "application"
+  security_groups    = ["sg-0123456789abcdef0"]
+  subnets            = ["subnet-0123456789abcdef0", "subnet-0123456789abcdef1"]
+}
+resource "aws_nat_gateway" "egress" {
+  allocation_id = "eipalloc-0123456789abcdef0"
+  subnet_id     = "subnet-0123456789abcdef0"
+}
+resource "aws_vpc_endpoint" "ecr_api" {
+  vpc_id            = "vpc-0123456789abcdef0"
+  service_name      = "com.amazonaws.eu-north-1.ecr.api"
+  vpc_endpoint_type = "Interface"
+  subnet_ids        = ["subnet-0123456789abcdef0"]
+}
+resource "aws_vpc_endpoint" "ecr_dkr" {
+  vpc_id            = "vpc-0123456789abcdef0"
+  service_name      = "com.amazonaws.eu-north-1.ecr.dkr"
+  vpc_endpoint_type = "Interface"
+  subnet_ids        = ["subnet-0123456789abcdef0"]
+}
+resource "aws_vpc_endpoint" "logs" {
+  vpc_id            = "vpc-0123456789abcdef0"
+  service_name      = "com.amazonaws.eu-north-1.logs"
+  vpc_endpoint_type = "Interface"
+  subnet_ids        = ["subnet-0123456789abcdef0"]
+}
+resource "aws_vpc_endpoint" "secrets" {
+  vpc_id            = "vpc-0123456789abcdef0"
+  service_name      = "com.amazonaws.eu-north-1.secretsmanager"
+  vpc_endpoint_type = "Interface"
+  subnet_ids        = ["subnet-0123456789abcdef0"]
+}
+resource "aws_db_instance" "postgres" {
+  identifier                  = "clos-live-cost-model"
+  allocated_storage           = 20
+  storage_type                = "gp3"
+  engine                      = "postgres"
+  engine_version              = "16"
+  instance_class              = "db.t4g.micro"
+  multi_az                    = false
+  publicly_accessible         = false
+  manage_master_user_password = true
+}
+resource "aws_elasticache_cluster" "redis" {
+  cluster_id      = "clos-live-cost-model"
+  engine          = "redis"
+  node_type       = "cache.t4g.micro"
+  num_cache_nodes = 1
+}
+resource "aws_mq_broker" "rabbitmq" {
+  broker_name        = "clos-live-cost-model"
+  engine_type        = "RabbitMQ"
+  engine_version     = "3.13"
+  host_instance_type = "mq.t3.micro"
+  deployment_mode    = "SINGLE_INSTANCE"
+}
+resource "aws_instance" "qdrant" {
+  ami           = "ami-0123456789abcdef0"
+  instance_type = "t4g.small"
+  subnet_id     = "subnet-0123456789abcdef0"
+  root_block_device {
+    volume_size = 20
+    volume_type = "gp3"
+  }
+}
+resource "aws_instance" "clickhouse" {
+  ami           = "ami-0123456789abcdef0"
+  instance_type = "t4g.medium"
+  subnet_id     = "subnet-0123456789abcdef0"
+  root_block_device {
+    volume_size = 30
+    volume_type = "gp3"
+  }
+}
+resource "aws_ecs_task_definition" "api" {
+  family                   = "clos-live-api-model"
+  requires_compatibilities = ["FARGATE"]
+  network_mode             = "awsvpc"
+  cpu                      = "256"
+  memory                   = "512"
+  container_definitions    = "[]"
+}
+resource "aws_ecs_task_definition" "web" {
+  family                   = "clos-live-web-model"
+  requires_compatibilities = ["FARGATE"]
+  network_mode             = "awsvpc"
+  cpu                      = "256"
+  memory                   = "512"
+  container_definitions    = "[]"
+}
+resource "aws_ecs_task_definition" "worker" {
+  family                   = "clos-live-worker-model"
+  requires_compatibilities = ["FARGATE"]
+  network_mode             = "awsvpc"
+  cpu                      = "512"
+  memory                   = "1024"
+  container_definitions    = "[]"
+}
+resource "aws_ecs_task_definition" "beat" {
+  family                   = "clos-live-beat-model"
+  requires_compatibilities = ["FARGATE"]
+  network_mode             = "awsvpc"
+  cpu                      = "256"
+  memory                   = "512"
+  container_definitions    = "[]"
+}
+resource "aws_ecs_task_definition" "langfuse" {
+  family                   = "clos-live-langfuse-model"
+  requires_compatibilities = ["FARGATE"]
+  network_mode             = "awsvpc"
+  cpu                      = "512"
+  memory                   = "1024"
+  container_definitions    = "[]"
+}
+resource "aws_ecs_task_definition" "langfuse_worker" {
+  family                   = "clos-live-langfuse-worker-model"
+  requires_compatibilities = ["FARGATE"]
+  network_mode             = "awsvpc"
+  cpu                      = "512"
+  memory                   = "1024"
+  container_definitions    = "[]"
+}
+resource "aws_ecs_service" "api" {
+  name            = "clos-api"
+  cluster         = "arn:aws:ecs:eu-north-1:111122223333:cluster/clos-dev"
+  task_definition = aws_ecs_task_definition.api.arn
+  desired_count   = 1
+  launch_type     = "FARGATE"
+}
+resource "aws_ecs_service" "web" {
+  name            = "clos-web"
+  cluster         = "arn:aws:ecs:eu-north-1:111122223333:cluster/clos-dev"
+  task_definition = aws_ecs_task_definition.web.arn
+  desired_count   = 1
+  launch_type     = "FARGATE"
+}
+resource "aws_ecs_service" "worker" {
+  name            = "clos-worker"
+  cluster         = "arn:aws:ecs:eu-north-1:111122223333:cluster/clos-dev"
+  task_definition = aws_ecs_task_definition.worker.arn
+  desired_count   = 1
+  launch_type     = "FARGATE"
+}
+resource "aws_ecs_service" "beat" {
+  name            = "clos-beat"
+  cluster         = "arn:aws:ecs:eu-north-1:111122223333:cluster/clos-dev"
+  task_definition = aws_ecs_task_definition.beat.arn
+  desired_count   = 1
+  launch_type     = "FARGATE"
+}
+resource "aws_ecs_service" "langfuse" {
+  name            = "clos-langfuse"
+  cluster         = "arn:aws:ecs:eu-north-1:111122223333:cluster/clos-dev"
+  task_definition = aws_ecs_task_definition.langfuse.arn
+  desired_count   = 1
+  launch_type     = "FARGATE"
+}
+resource "aws_ecs_service" "langfuse_worker" {
+  name            = "clos-langfuse-worker"
+  cluster         = "arn:aws:ecs:eu-north-1:111122223333:cluster/clos-dev"
+  task_definition = aws_ecs_task_definition.langfuse_worker.arn
+  desired_count   = 1
+  launch_type     = "FARGATE"
+}
+

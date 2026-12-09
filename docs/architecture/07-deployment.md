@@ -43,12 +43,12 @@ flowchart TB
     Trail --> Audit[(Separate KMS-encrypted audit S3 bucket)]
     ECR[(Private ECR API / web images)] --> App
     Net[3-AZ VPC: public / app / isolated data] --> WAF
-    Net --> DevIdle[Dev foundation: no NAT, interface endpoints or ECS tasks]
+    Net --> DevIdle[Applied dev foundation: no NAT, interface endpoints or ECS tasks]
     Net --> Egress[Staging / prod: NAT and interface endpoints]
     Egress --> App
     Net --> Data
   end
 ```
 
-ADR 0029 selects `eu-north-1` and supersedes ADR 0023. ADR 0024 selects ECS Fargate for stateless services, and ADR 0026 selects Amazon MQ RabbitMQ. [ADR 0031](../adr/0031-idle-dev-network-cost.md) defers NAT and interface endpoints in dev until private workloads exist; no ECS task can run in that idle configuration. [ADR 0032](../adr/0032-state-access-audit.md) adds a scoped CloudTrail trail and separate audit bucket for state object access. The Terraform foundation currently defines the state bootstrap, network, ECR repositories, ECS Fargate cluster and private application S3 buckets; ECS services and the other AWS boxes are planned, not deployed. Production Qdrant hosting, Langfuse hosting and LLM processing location remain open under ADRs 0025, 0027 and 0028. The data subnets have no Internet route. The owner ran an earlier account-backed bootstrap plan on 2026-12-07; no apply has run.
+ADR 0029 selects `eu-north-1` and supersedes ADR 0023. ADR 0024 selects ECS Fargate for stateless services, and ADR 0026 selects Amazon MQ RabbitMQ. [ADR 0031](../adr/0031-idle-dev-network-cost.md) defers NAT and interface endpoints in dev until private workloads exist; no ECS task can run in that idle configuration. [ADR 0032](../adr/0032-state-access-audit.md) adds a scoped CloudTrail trail and separate audit bucket for state object access. Bootstrap and idle dev Terraform roots were applied on 2026-12-09; remote state, network, ECR repositories, ECS cluster and private application S3 buckets now exist. ECS services and the other AWS boxes are planned, not deployed. [ADR 0033](../adr/0033-live-hosting-budget-gate.md) records the live-hosting budget gap. Production Qdrant hosting, Langfuse hosting and LLM processing location remain open under ADRs 0025, 0027 and 0028. The data subnets have no Internet route.
 
