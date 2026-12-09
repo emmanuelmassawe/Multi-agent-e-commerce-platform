@@ -32,3 +32,4 @@
 | [0029](0029-eu-north-1-region.md) | AWS Europe (Stockholm) region | accepted |
 | [0030](0030-application-s3-retention.md) | Thirty-day application S3 retention | accepted |
 | [0031](0031-idle-dev-network-cost.md) | Defer paid dev egress until workloads exist | accepted |
+| [0032](0032-state-access-audit.md) | CloudTrail audit of Terraform state object access | accepted |

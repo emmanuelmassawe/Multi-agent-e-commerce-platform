@@ -10,15 +10,16 @@ from typing import Any
 REGION = "eu-north-1"
 BOOTSTRAP_COUNTS = {
     "aws_budgets_budget": 1,
+    "aws_cloudtrail": 1,
     "aws_kms_alias": 1,
     "aws_kms_key": 1,
-    "aws_s3_bucket": 1,
-    "aws_s3_bucket_lifecycle_configuration": 1,
-    "aws_s3_bucket_ownership_controls": 1,
-    "aws_s3_bucket_policy": 1,
-    "aws_s3_bucket_public_access_block": 1,
-    "aws_s3_bucket_server_side_encryption_configuration": 1,
-    "aws_s3_bucket_versioning": 1,
+    "aws_s3_bucket": 2,
+    "aws_s3_bucket_lifecycle_configuration": 2,
+    "aws_s3_bucket_ownership_controls": 2,
+    "aws_s3_bucket_policy": 2,
+    "aws_s3_bucket_public_access_block": 2,
+    "aws_s3_bucket_server_side_encryption_configuration": 2,
+    "aws_s3_bucket_versioning": 2,
 }
 DEV_COUNTS = {
     "aws_cloudwatch_log_group": 1,
@@ -90,11 +91,21 @@ def check_plan(plan: dict[str, Any], scope: str, account: str, alert_email: str)
             )
         ):
             raise ValueError("USD 20 budget or 80/100 percent email alerts are missing")
-        buckets = [item for item in created if item["type"] == "aws_s3_bucket"]
-        if len(buckets) != 1 or buckets[0]["change"]["after"].get("bucket") != (
-            f"clos-tfstate-{account}-{REGION}"
+        buckets = {
+            item["change"]["after"].get("bucket")
+            for item in created
+            if item["type"] == "aws_s3_bucket"
+        }
+        if buckets != {
+            f"clos-tfstate-{account}-{REGION}",
+            f"clos-cloudtrail-{account}-{REGION}",
+        }:
+            raise ValueError("bootstrap bucket names do not match account and region")
+        trails = [item for item in created if item["type"] == "aws_cloudtrail"]
+        if len(trails) != 1 or trails[0]["change"]["after"].get("name") != (
+            "clos-terraform-state-data"
         ):
-            raise ValueError("state bucket name does not match account and region")
+            raise ValueError("state data-event trail is missing")
     else:
         endpoints = [item for item in created if item["type"] == "aws_vpc_endpoint"]
         if (

@@ -39,6 +39,8 @@ flowchart TB
     App --> Secrets[Future Secrets Manager / KMS]
     App --> Obs[Future OTel / metrics / tracing]
     State[(S3 Terraform state + KMS bootstrap)]
+    State --> Trail[CloudTrail state object data events]
+    Trail --> Audit[(Separate KMS-encrypted audit S3 bucket)]
     ECR[(Private ECR API / web images)] --> App
     Net[3-AZ VPC: public / app / isolated data] --> WAF
     Net --> DevIdle[Dev foundation: no NAT, interface endpoints or ECS tasks]
@@ -48,5 +50,5 @@ flowchart TB
   end
 ```
 
-ADR 0029 selects `eu-north-1` and supersedes ADR 0023. ADR 0024 selects ECS Fargate for stateless services, and ADR 0026 selects Amazon MQ RabbitMQ. [ADR 0031](../adr/0031-idle-dev-network-cost.md) defers NAT and interface endpoints in dev until private workloads exist; no ECS task can run in that idle configuration. The Terraform foundation currently defines the state bootstrap, network, ECR repositories, ECS Fargate cluster and private application S3 buckets; ECS services and the other AWS boxes are planned, not deployed. Production Qdrant hosting, Langfuse hosting and LLM processing location remain open under ADRs 0025, 0027 and 0028. The data subnets have no Internet route. The owner ran an account-backed bootstrap plan on 2026-12-07; no apply has run.
+ADR 0029 selects `eu-north-1` and supersedes ADR 0023. ADR 0024 selects ECS Fargate for stateless services, and ADR 0026 selects Amazon MQ RabbitMQ. [ADR 0031](../adr/0031-idle-dev-network-cost.md) defers NAT and interface endpoints in dev until private workloads exist; no ECS task can run in that idle configuration. [ADR 0032](../adr/0032-state-access-audit.md) adds a scoped CloudTrail trail and separate audit bucket for state object access. The Terraform foundation currently defines the state bootstrap, network, ECR repositories, ECS Fargate cluster and private application S3 buckets; ECS services and the other AWS boxes are planned, not deployed. Production Qdrant hosting, Langfuse hosting and LLM processing location remain open under ADRs 0025, 0027 and 0028. The data subnets have no Internet route. The owner ran an earlier account-backed bootstrap plan on 2026-12-07; no apply has run.
 

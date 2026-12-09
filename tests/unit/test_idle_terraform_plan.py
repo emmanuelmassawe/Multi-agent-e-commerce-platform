@@ -19,11 +19,15 @@ def plan_for(scope: str) -> dict[str, Any]:
         for _ in range(count):
             after: dict[str, Any] = {}
             if resource_type == "aws_s3_bucket":
-                after["bucket"] = (
-                    f"clos-tfstate-{ACCOUNT}-eu-north-1"
-                    if scope == "bootstrap"
-                    else f"clos-dev-{ACCOUNT}-eu-north-1-{next(bucket_purposes)}"
-                )
+                if scope == "bootstrap":
+                    suffix = (
+                        "tfstate"
+                        if not any(c["type"] == "aws_s3_bucket" for c in changes)
+                        else "cloudtrail"
+                    )
+                    after["bucket"] = f"clos-{suffix}-{ACCOUNT}-eu-north-1"
+                else:
+                    after["bucket"] = f"clos-dev-{ACCOUNT}-eu-north-1-{next(bucket_purposes)}"
             if resource_type == "aws_vpc_endpoint":
                 after["vpc_endpoint_type"] = "Gateway"
             if resource_type == "aws_budgets_budget":
@@ -35,6 +39,8 @@ def plan_for(scope: str) -> dict[str, Any]:
                         for value in (80, 100)
                     ],
                 )
+            if resource_type == "aws_cloudtrail":
+                after["name"] = "clos-terraform-state-data"
             changes.append(
                 {
                     "mode": "managed",
@@ -48,7 +54,7 @@ def plan_for(scope: str) -> dict[str, Any]:
     }
 
 
-@pytest.mark.parametrize("scope,expected", [("bootstrap", 10), ("dev", 64)])
+@pytest.mark.parametrize("scope,expected", [("bootstrap", 18), ("dev", 64)])
 def test_accepts_only_expected_plan_shape(scope: str, expected: int) -> None:
     assert check_plan(plan_for(scope), scope, ACCOUNT, EMAIL) == expected
 

@@ -103,6 +103,8 @@ The Phase 11 master prompt mentions Qdrant on a dedicated service with EBS/EFS p
 
 The network foundation uses a provisional 365-day retention for VPC flow logs and aborts incomplete state-bucket multipart uploads after seven days. Neither is a merchant data retention policy; the owner must review operational log retention before deployment. Bootstrap state-bucket event notifications and cross-region replication remain unconfigured because no alert destination or second region is approved. Account CloudTrail data events for the state bucket are required before first deployment.
 
+ADR 0032 adds a state-object CloudTrail trail and a separate audit bucket. The trail's current-object 90-day and noncurrent-version 30-day retention periods are provisional operator assumptions; the owner has not set security-log retention or a legal compliance period. Verify actual trail delivery after deployment and revisit retention before customer data is stored.
+
 The ECR module retains the most recent 50 tagged images per repository as a provisional rollback allowance. This is not a measured storage budget or approved release-retention policy; review it after deployment frequency and Infracost output are available.
 
 On 2026-12-09, the owner estimated up to 1 GB of combined documents, reports, backups or Docker-image uploads during the first month of the idle dev foundation. Interpret this as upload volume only. It does not establish monthly stored GB, the allocation to S3 versus ECR, request or transfer counts, or a limit on versions and generated logs. Price these separately before deciding whether the USD 20 account target is met.
