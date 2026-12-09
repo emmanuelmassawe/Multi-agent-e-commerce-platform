@@ -68,6 +68,13 @@ def report_monthly_cost(path: Path) -> Decimal:
             for resource in listed_resources
         ):
             raise ValueError(f"{path}: unsupported resources make the estimate incomplete")
+        if any(
+            resource.get("is_free") is not True and resource.get("monthly_cost") is None
+            for resource in listed_resources
+        ):
+            raise ValueError(
+                f"{path}: paid resources without monthly prices make the estimate incomplete"
+            )
         raw_cost = summary.get("total_monthly_cost")
     try:
         cost = Decimal(str(raw_cost))
