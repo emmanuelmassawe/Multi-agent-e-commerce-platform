@@ -1,6 +1,144 @@
 # CLOS
 
-Commerce & Logistics Operating System foundation.
+**Commerce & Logistics Operating System** — a multi-tenant, production-grade multi-agent platform that lets merchants simultaneously track shipments, set competitive prices, manage inventory, and answer customers through AI agents with human-in-the-loop control.
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"ui-sans-serif, system-ui, sans-serif","primaryColor":"#dbeafe","primaryTextColor":"#1e3a8a","primaryBorderColor":"#2563eb","lineColor":"#64748b"}}}%%
+flowchart LR
+  Merchant["Merchant and staff"] -->|operations and approvals| CLOS["CLOS multi-agent platform"]
+  Customer["End customer"] -->|support conversations| CLOS
+  CLOS <-->|catalog, stock, orders| Store["Shopify / WooCommerce"]
+  CLOS <-->|tracking and booking| Carrier["Carriers"]
+  CLOS -->|price observations| Competitor["Competitor price sources"]
+  CLOS -->|LLM inference with budgets and fallback| LLM["Gemini via LLMPort"]
+  CLOS -->|approved notifications| Notify["Email / WhatsApp"]
+
+  classDef sys fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a
+  classDef actor fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+  classDef ext fill:#f1f5f9,stroke:#94a3b8,stroke-width:1.5px,color:#334155
+  class CLOS sys
+  class Merchant,Customer actor
+  class Store,Carrier,Competitor,LLM,Notify ext
+```
+
+## Features
+
+- **Supervisor multi-agent orchestration** — a LangGraph supervisor classifies intent and dispatches four specialist agents in parallel (LangGraph `Send`), then aggregates schema-valid results:
+  - **Inventory** — stock monitoring, stockout forecasting, reorder proposals
+  - **Pricing** — competitor price comparison and price-change proposals inside merchant rules
+  - **Logistics** — shipment tracking, carrier/route planning, delay detection
+  - **Customer Support** — tenant-scoped RAG answers and escalation drafts
+- **Human-in-the-loop safety** — every `write_high` action (price changes above threshold, purchase orders, bulk messages) pauses the graph via LangGraph `interrupt`, persists an approval + audit event, and resumes only after the exact approved input is revalidated. Global/per-tenant kill switches stop all runs immediately.
+- **Cost control as an engineering practice** — per-tenant and per-run token budgets, max graph steps and tool calls, hard stops instead of loops, and Infracost-gated infrastructure changes.
+- **Multi-tenancy** — every table carries `tenant_id` with PostgreSQL Row-Level Security; tenant-scoped repositories and vector queries; cross-tenant isolation proven by tests.
+- **Durable execution** — LangGraph checkpoints in PostgreSQL (resume after crash), outbox pattern for events, idempotency keys, retries with backoff+jitter, dead-letter queues.
+- **Customer memory (RAG)** — Postgres is the source of truth for documents/chunks; Qdrant is a rebuildable derived index synced via the outbox, queried with tenant+customer-scoped **hybrid search** (dense + sparse).
+- **Observability** — Langfuse LLM tracing, OpenTelemetry + Prometheus metrics, structlog JSON logs, Grafana dashboards as code.
+- **Security** — JWT auth + RBAC, versioned prompts with eval gates, prompt-injection and PII guardrails, sandboxed no-network code execution, secrets only from env/secret manager.
+
+## Architecture
+
+Hexagonal/clean architecture: `domain` (pure) ← `application` (use cases) ← `adapters` (db, http, llm, carriers). Every external system sits behind a Port with a fake implementation for tests.
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"ui-sans-serif, system-ui, sans-serif","primaryColor":"#dbeafe","primaryTextColor":"#1e3a8a","primaryBorderColor":"#2563eb","lineColor":"#64748b","secondaryColor":"#ede9fe","tertiaryColor":"#d1fae5"}}}%%
+flowchart TB
+  Web["Next.js 16 dashboard<br/>approvals inbox, live trace, KPIs"]
+  API["FastAPI + Pydantic v2<br/>SSE / WebSocket streaming"]
+  Worker["Celery workers + Beat"]
+  Graph["LangGraph supervisor + agent graphs<br/>Postgres checkpointer, interrupt approvals"]
+  PG[("PostgreSQL 16<br/>source of truth, RLS, checkpoints")]
+  Q[("Qdrant<br/>tenant-scoped hybrid vector index")]
+  R[("Redis<br/>cache, quotas, memory")]
+  MQ[("RabbitMQ 4")]
+  Sand["Isolated Docker sandbox"]
+
+  Web -->|read models, approvals| API
+  API --> PG
+  API -->|pause controls| R
+  API --> MQ
+  MQ --> Worker --> Graph
+  Graph --> PG
+  Graph --> Q
+  Graph --> Sand
+
+  classDef web fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a
+  classDef app fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#4c1d95
+  classDef data fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
+  classDef run fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#7c2d12
+  class Web web
+  class API,Worker,Graph app
+  class PG,Q,R,MQ data
+  class Sand run
+```
+
+Full diagram set (C4 context/containers, agent components, supervisor state machine, 10 sequence diagrams, ERD, deployment, threat model, seven-day demo):
+
+- 📖 Index: [`docs/architecture/`](docs/architecture/README.md) — Mermaid source of record, rendered and validated in CI
+- 🎨 Styled showcase (8 diagrams, Mermaid.js): open [`docs/diagrams/index.html`](docs/diagrams/index.html) in a browser — LinkedIn-ready white cards
+
+## Technology stack
+
+| Layer | Technologies |
+|---|---|
+| Backend | Python 3.12 · FastAPI · Pydantic v2 · SQLAlchemy 2 (async) · Alembic · Celery · LangGraph + Postgres checkpointer · Guardrails AI · OpenTelemetry · structlog · Google Gemini behind `LLMPort` with fallback |
+| Frontend | Next.js 16 · React 19 · TypeScript · Playwright (e2e) |
+| Data | PostgreSQL 16 (RLS multi-tenancy) · Qdrant 1.12.4 (hybrid vectors) · Redis 7.4 · RabbitMQ 4.0 |
+| Observability | Langfuse (LLM tracing) · Prometheus · Grafana · OTLP |
+| Quality | uv · ruff · mypy `--strict` · pytest (≥85% coverage gate on domain+application) · golden-dataset agent evals · Spectral (OpenAPI lint) · pre-commit |
+| Infrastructure | Docker Compose · GitHub Actions · Terraform 1.17.2 · Infracost cost gates · AWS `eu-north-1` |
+
+## Repository map
+
+| Path | Purpose |
+|---|---|
+| `src/clos/` | Application: `domain` · `application` · `adapters` · `agents` (supervisor + 4 specialists) · `apps` (API, worker) |
+| `apps/web/` | Next.js merchant dashboard |
+| `prompts/` | Versioned prompt files (every change needs an eval run) |
+| `migrations/` | Alembic schema migrations (7 revisions) |
+| `infra/terraform/` | AWS IaC: `bootstrap`, `envs/{dev,staging,prod,demo}`, reusable `modules/` |
+| `deploy/demo/` | Trimmed Compose stack + boot scripts for the seven-day AWS demo |
+| `docs/architecture/` | Mermaid diagrams (C4, agents, sequences, ERD, deployment, threat model, demo) |
+| `docs/diagrams/index.html` | Styled Mermaid.js showcase of the headline diagrams |
+| `docs/adr/` | 34 architecture decision records (MADR template) |
+| `docs/costs.md` | AWS cost evidence: plans, Infracost scans, observed spend |
+| `benchmarks/`, `evals/` | Reproducible benchmark scripts + raw results; agent golden datasets |
+
+## AWS deployment status
+
+Region **`eu-north-1`** (ADR 0029), account budget target **USD 20/month** with AWS Budgets 80%/100% alerts.
+
+**Applied (idle foundation):** S3 Terraform state with KMS + versioning, CloudTrail state-object audit trail, USD 20 budget, 3-AZ VPC (public/app/isolated data subnets, no NAT in dev per ADR 0031), ECR repositories, ECS Fargate cluster (no tasks), private S3 buckets. Reviewed planning scenario: **USD 4.693/month**; observed account spend **USD 0** for 2026-12-01→08.
+
+**Seven-day demo (ADR 0034):** one `t3.small` EC2 in the applied public subnet runs the trimmed Compose stack with first-boot generated secrets, an in-instance TTL auto-stop at day 7, and `terraform destroy` as the required cleanup — no ALB, NAT, endpoints, RDS, ElastiCache, Amazon MQ or observability services. Cost is **not measured yet**: the [runbook](docs/runbooks/aws-7day-demo.md) requires an Infracost scan of the demo plan before apply.
+
+**Full platform (planned, gated):** the reproducible cost floor is **USD 266.62/month** before deployment (ALB + NAT + 6 Fargate services + RDS + Redis + Amazon MQ + EC2). Live hosting stays gated by ADR 0033 until a deployable plan passes a complete account-wide cost review.
+
+Details and exact commands: [`docs/costs.md`](docs/costs.md) · [`docs/runbooks/aws-idle-dev-apply.md`](docs/runbooks/aws-idle-dev-apply.md) · [`docs/runbooks/aws-7day-demo.md`](docs/runbooks/aws-7day-demo.md)
+
+## Benchmarks (measured, reproducible)
+
+Raw results with dates, git SHAs and exact commands live in [`docs/benchmarks.md`](docs/benchmarks.md) and `benchmarks/results/`. Headline figures:
+
+| Area | Result |
+|---|---|
+| Supervisor routing (500 runs, FakeLLM) | 100% success · **p50 4.43 ms · p95 11.66 ms · p99 21.10 ms** |
+| Tenant-scoped hybrid retrieval (Qdrant) | **recall@5 = 1.00** at 128 and 1,024 points · hybrid **p95 57–67 ms** @128 · **79 ms** @1,024 (beats dense-only at scale) |
+| API admission (Locust, local) | **0 failures** · p95 930 ms → **520 ms** on rerun (CI gate: p95 ≤ 5 s) |
+| Security evaluation | **13/13** injection/isolation/malformed-output cases passed |
+| Golden agent decisions | **8/8** matched reference decisions |
+| Resilience drills | Qdrant outage (API stays up), worker SIGKILL restart 5.2 s, online index migration 28/28 reads OK |
+
+Synthetic/fake-LLM figures measure local overhead — they are not production throughput or Gemini latency claims.
+
+## Quality gates
+
+- `uv run ruff check . && uv run ruff format --check . && uv run mypy .` (strict)
+- `uv run pytest` with ≥85% coverage on domain + application; `uv run pytest evals/` (golden datasets, injection tests)
+- `docker compose up` brings the full stack healthy (`/health/live`, `/health/ready`)
+- Contract-first OpenAPI 3.1 in `docs/api/openapi.yaml` with drift tests; Mermaid diagrams render in CI
+- Terraform: `fmt`, `validate`, `tflint`, `checkov` on every root (including `envs/demo`); Infracost review before any apply; no cost figures without a recorded scan
+- Image security: non-root runtime, digest-pinned bases, CycloneDX SBOMs, critical-vulnerability scan, locked-dependency audit
 
 ## Local setup
 
@@ -12,8 +150,4 @@ Commerce & Logistics Operating System foundation.
 
 Run schema migrations with `uv run alembic upgrade head` using `DATABASE_ADMIN_URL`. The API uses the restricted `DATABASE_URL` role. Set `AUTH_JWT_SECRET` to a random secret before enabling auth routes. Create the initial owner only through `uv run python -m clos.adapters.db.seed` with `SEED_TENANT_SLUG`, `SEED_OWNER_EMAIL`, and `SEED_OWNER_PASSWORD` set in the environment.
 
-See `docs/runbooks/local-database.md` for the local database setup and `CODEX_MASTER_PROMPT.md` for the phased implementation plan.
-
-The [customer memory runbook](docs/runbooks/customer-memory.md) covers uploading policies,
-retrieving customer-scoped evidence, erasing private memory, and rebuilding the Qdrant index.
-
+See [`docs/runbooks/local-database.md`](docs/runbooks/local-database.md) for the local database setup and `CODEX_MASTER_PROMPT.md` for the phased implementation plan. The [customer memory runbook](docs/runbooks/customer-memory.md) covers uploading policies, retrieving customer-scoped evidence, erasing private memory, and rebuilding the Qdrant index.
