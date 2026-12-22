@@ -50,7 +50,7 @@ resource "aws_security_group" "demo" {
 }
 
 resource "aws_vpc_security_group_ingress_rule" "demo_http" {
-  # checkov:skip=CKV_AWS_23: HTTP-only dashboard for a bounded 7-day demo under ADR 0034; TLS and an ALB edge are deferred to the reviewed live plan.
+  # checkov:skip=CKV_AWS_260: HTTP-only dashboard for a bounded 7-day demo under ADR 0034; TLS and an ALB edge are deferred to the reviewed live plan.
   security_group_id = aws_security_group.demo.id
   description       = "Demo dashboard over HTTP for the TTL window (ADR 0034)"
   cidr_ipv4         = "0.0.0.0/0"
@@ -119,10 +119,10 @@ resource "aws_instance" "demo" {
     image_tag     = var.image_tag
     ecr_api_image = "${local.ecr_api_repository}:${var.image_tag}"
     ecr_web_image = "${local.ecr_web_repository}:${var.image_tag}"
-    compose_yaml  = file("${path.module}/../../../deploy/demo/docker-compose.demo.yml")
-    start_sh      = file("${path.module}/../../../deploy/demo/start.sh")
-    autostop_sh   = file("${path.module}/../../../deploy/demo/autostop.sh")
-    postgres_init = file("${path.module}/../../../deploy/demo/postgres-init.sh")
+    compose_yaml  = file("${path.module}/../../../../deploy/demo/docker-compose.demo.yml")
+    start_sh      = file("${path.module}/../../../../deploy/demo/start.sh")
+    autostop_sh   = file("${path.module}/../../../../deploy/demo/autostop.sh")
+    postgres_init = file("${path.module}/../../../../deploy/demo/postgres-init.sh")
   })
   user_data_replace_on_change = true
 
