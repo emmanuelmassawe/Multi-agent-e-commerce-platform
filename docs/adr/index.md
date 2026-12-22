@@ -36,3 +36,4 @@
 | [0032](0032-state-access-audit.md) | CloudTrail audit of Terraform state object access | accepted |
 | [0033](0033-live-hosting-budget-gate.md) | Live hosting under the account budget | proposed |
 | [0034](0034-seven-day-single-ec2-demo.md) | Seven-day single-EC2 demo under the budget gate | accepted |
+| [0035](0035-login-brute-force-lockout.md) | Login brute-force lockout and per-IP throttle | accepted |

@@ -38,6 +38,10 @@ class Settings(BaseSettings):
     integrations: dict[UUID, IntegrationBinding] = Field(default_factory=dict)
     tenant_requests_per_minute: int = Field(default=240, ge=1)
     user_requests_per_minute: int = Field(default=60, ge=1)
+    login_max_failures: int = Field(default=5, ge=1, le=100)
+    login_lockout_seconds: int = Field(default=900, ge=60)
+    login_ip_max_failures: int = Field(default=20, ge=1, le=1000)
+    login_ip_window_seconds: int = Field(default=300, ge=30)
     delivery_max_attempts: int = Field(default=5, ge=1, le=20)
     platform_operator_tenant_id: UUID | None = None
 

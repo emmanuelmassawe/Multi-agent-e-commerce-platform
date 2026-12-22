@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from starlette.middleware.base import RequestResponseEndpoint
 
 from clos.adapters.db.session import make_session_factory
-from clos.adapters.quota import RedisRateLimit
+from clos.adapters.quota import RedisLoginGuard, RedisRateLimit
 from clos.application.auth import AuthenticationError, AuthorizationError
 from clos.apps.api.approval_routes import router as approval_router
 from clos.apps.api.auth_routes import router as auth_router
@@ -36,6 +36,13 @@ async def lifespan(application: FastAPI) -> AsyncIterator[None]:
     redis = Redis.from_url(settings.redis_url, socket_timeout=2, socket_connect_timeout=2)
     application.state.limiter = RedisRateLimit(
         redis, settings.tenant_requests_per_minute, settings.user_requests_per_minute
+    )
+    application.state.login_guard = RedisLoginGuard(
+        redis,
+        max_failures=settings.login_max_failures,
+        lockout_seconds=settings.login_lockout_seconds,
+        ip_max_failures=settings.login_ip_max_failures,
+        ip_window_seconds=settings.login_ip_window_seconds,
     )
     factory: async_sessionmaker[AsyncSession] | None = None
     application.state.session_factory = None
