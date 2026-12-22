@@ -12,7 +12,7 @@ from clos.application.llm import LLMRequest, LLMResponse
 class FakeRedis:
     def __init__(self) -> None:
         self.strings: dict[str, bytes] = {}
-        self.hashes: dict[str, dict[str, bytes]] = {}
+        self.hashes: dict[str, dict[str, str | bytes]] = {}
         self.string_ex: dict[str, int] = {}
         self.expirations: dict[str, int] = {}
 
@@ -25,11 +25,11 @@ class FakeRedis:
             self.string_ex[key] = ex
         return True
 
-    async def hset(self, name: str, key: str, value: bytes) -> int:
+    async def hset(self, name: str, key: str, value: str | bytes) -> int:
         self.hashes.setdefault(name, {})[key] = value
         return 1
 
-    async def hgetall(self, name: str) -> dict[str, bytes]:
+    async def hgetall(self, name: str) -> dict[str, str | bytes]:
         return dict(self.hashes.get(name, {}))
 
     async def hdel(self, name: str, *keys: str) -> int:

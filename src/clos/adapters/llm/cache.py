@@ -3,7 +3,8 @@
 import hashlib
 import json
 import time
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
+from typing import Any, cast
 
 from redis.asyncio import Redis
 
@@ -76,15 +77,15 @@ class HybridLLMCache(LLMCachePort):
                 "r": payload.decode(),
                 "t": time.time(),
             }
-        ).encode()
+        )
         bucket = _bucket(request)
-        await self.redis.hset(bucket, exact, entry)
+        await cast(Awaitable[int], self.redis.hset(bucket, exact, entry))
         await self.redis.expire(bucket, self.semantic_ttl)
         await self._trim(bucket)
 
     async def _semantic(self, request: LLMRequest) -> LLMResponse | None:
         bucket = _bucket(request)
-        candidates = await self.redis.hgetall(bucket)
+        candidates = await cast(Awaitable[dict[Any, Any]], self.redis.hgetall(bucket))
         if not candidates:
             return None
         query = self.embed(request.prompt).dense
@@ -104,7 +105,7 @@ class HybridLLMCache(LLMCachePort):
         return None
 
     async def _trim(self, bucket: str) -> None:
-        candidates = await self.redis.hgetall(bucket)
+        candidates = await cast(Awaitable[dict[Any, Any]], self.redis.hgetall(bucket))
         if len(candidates) <= self.max_candidates:
             return
         oldest = sorted(
@@ -113,7 +114,7 @@ class HybridLLMCache(LLMCachePort):
         )
         excess = len(oldest) - self.max_candidates
         for field, _timestamp in oldest[:excess]:
-            await self.redis.hdel(bucket, field)
+            await cast(Awaitable[int], self.redis.hdel(bucket, field))
 
 
 class CachingLLM:
