@@ -261,6 +261,14 @@ def test_typed_tool_retries_temporary_failure_then_succeeds() -> None:
     asyncio.run(scenario())
 
 
+def test_tool_spec_defaults_to_a_single_retry() -> None:
+    async def handler(_data: BaseModel, _context: ToolContext) -> object:
+        return "ok"
+
+    spec = ToolSpec("default-retries", Input, RiskLevel.READ, handler)
+    assert spec.max_retries == 1  # one retry after the initial attempt
+
+
 def test_write_high_interrupts_and_executes_only_verified_approved_input() -> None:
     async def scenario() -> None:
         order: list[str] = []
