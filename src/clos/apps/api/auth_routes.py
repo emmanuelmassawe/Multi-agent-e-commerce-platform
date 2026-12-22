@@ -1,15 +1,18 @@
 """Authentication and integration API key routes."""
 
+import logging
 from collections.abc import AsyncIterator
 from datetime import datetime
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, status
 from pydantic import BaseModel, EmailStr, Field
+from redis.exceptions import RedisError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from clos.adapters.db.auth_repository import SqlAlchemyAuthRepository
 from clos.adapters.db.session import make_session_factory
+from clos.adapters.quota import LoginGuardPort, LoginThrottledError
 from clos.adapters.security.crypto import Argon2PasswordHasher, JwtTokenIssuer
 from clos.application.auth import (
     AuthenticationError,
@@ -20,6 +23,8 @@ from clos.application.auth import (
 )
 from clos.apps.api.limits import enforce
 from clos.config import settings
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/v1", tags=["authentication"])
 
@@ -96,6 +101,13 @@ async def get_principal(
     return principal
 
 
+def get_login_guard(request: Request) -> LoginGuardPort:
+    guard: LoginGuardPort | None = getattr(request.app.state, "login_guard", None)
+    if guard is None:
+        raise HTTPException(status_code=503, detail="Login protection is not configured")
+    return guard
+
+
 async def authenticate(authorization: str | None, service: AuthService) -> Principal:
     if authorization is None or not authorization.lower().startswith("bearer "):
         raise AuthenticationError("Missing bearer credentials")
@@ -106,8 +118,38 @@ async def authenticate(authorization: str | None, service: AuthService) -> Princ
 
 
 @router.post("/auth/token", response_model=TokenPairBody)
-async def login(body: LoginBody, service: AuthService = Depends(get_auth_service)) -> TokenPair:
-    return await service.login(body.tenant_slug, str(body.email), body.password)
+async def login(
+    body: LoginBody,
+    request: Request,
+    service: AuthService = Depends(get_auth_service),
+    guard: LoginGuardPort = Depends(get_login_guard),
+) -> TokenPair:
+    ip = request.client.host if request.client is not None else "unknown"
+    try:
+        await guard.check(body.tenant_slug, str(body.email), ip)
+    except LoginThrottledError as exc:
+        raise HTTPException(
+            status_code=429,
+            detail="Too many failed login attempts",
+            headers={"Retry-After": str(exc.retry_after)},
+        ) from exc
+    except RedisError as exc:
+        raise HTTPException(status_code=503, detail="Login protection unavailable") from exc
+    try:
+        pair = await service.login(body.tenant_slug, str(body.email), body.password)
+    except AuthenticationError:
+        try:
+            await guard.record_failure(body.tenant_slug, str(body.email), ip)
+        except RedisError:
+            # Never mask a credential failure with a guard-storage failure.
+            logger.warning("login failure was not recorded for throttling", exc_info=True)
+        raise
+    try:
+        await guard.record_success(body.tenant_slug, str(body.email), ip)
+    except RedisError:
+        # The login already succeeded; a stale lockout clears via its TTL.
+        logger.warning("login lockout counter was not reset", exc_info=True)
+    return pair
 
 
 @router.post("/auth/refresh", response_model=TokenPairBody)

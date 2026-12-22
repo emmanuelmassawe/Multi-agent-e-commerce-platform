@@ -34,7 +34,7 @@ flowchart LR
 - **Durable execution** — LangGraph checkpoints in PostgreSQL (resume after crash), outbox pattern for events, idempotency keys, retries with backoff+jitter, dead-letter queues.
 - **Customer memory (RAG)** — Postgres is the source of truth for documents/chunks; Qdrant is a rebuildable derived index synced via the outbox, queried with tenant+customer-scoped **hybrid search** (dense + sparse).
 - **Observability** — Langfuse LLM tracing, OpenTelemetry + Prometheus metrics, structlog JSON logs, Grafana dashboards as code.
-- **Security** — JWT auth + RBAC, versioned prompts with eval gates, prompt-injection and PII guardrails, sandboxed no-network code execution, secrets only from env/secret manager.
+- **Security** — JWT auth + RBAC, Redis rate limiting with brute-force login lockout, versioned prompts with eval gates, prompt-injection and PII guardrails, sandboxed no-network code execution, secrets only from env/secret manager.
 
 ## Architecture
 
@@ -77,6 +77,23 @@ Full diagram set (C4 context/containers, agent components, supervisor state mach
 - 📖 Index: [`docs/architecture/`](docs/architecture/README.md) — Mermaid source of record, rendered and validated in CI
 - 🎨 Styled showcase (8 diagrams, Mermaid.js): open [`docs/diagrams/index.html`](docs/diagrams/index.html) in a browser — LinkedIn-ready white cards
 
+## API security & abuse protection
+
+The in-app API gateway (FastAPI) applies these controls to every request:
+
+| Control | Behaviour |
+|---|---|
+| **Authentication** | JWT access tokens (15 min) + rotating refresh tokens (30 days, SHA-256 at rest), Argon2 passwords, HMAC-derived `clos.*` API keys — Bearer token or API key on every protected route |
+| **Request quota** | Redis rate limit per tenant (240/min) and per user (60/min) with `RateLimit-*` headers; Redis outage fails closed (503) |
+| **Login lockout** | 5 failed logins per tenant+email → `429` + `Retry-After` for 15 min; a verified login clears the counter (ADR 0035) |
+| **IP login throttle** | 20 failed logins per client IP per 5 min → `429`; only failures count, so shared offices never throttle each other |
+| **Input screening** | Pydantic body/header bounds; prompt-injection and restricted-topic patterns reject requests *before* the model sees them; credentials, emails and phone numbers are redacted from prompts |
+| **Output guardrails** | `LocalGuardrails` (guardrails-ai validators, ADR 0011) withhold invalid model output; discount/refund promises become a merchant-review referral |
+| **Run budgets** | Every supervisor run is capped at 8,000 tokens / 24 steps / 16 tool calls / 120 s and hard-stops when a limit would be exceeded |
+| **HITL approvals** | High-risk actions interrupt the graph until a human approves or rejects them |
+
+Honest limits: the gateway is in-app middleware — there is no external WAF yet (an nginx/AWS WAF layer can be layered on later; ADR 0035 explains why the first control lives in the app) — and guardrails are local pattern/validator based by design (ADR 0011) rather than a second model call.
+
 ## Technology stack
 
 | Layer | Technologies |
@@ -100,7 +117,7 @@ Full diagram set (C4 context/containers, agent components, supervisor state mach
 | `deploy/demo/` | Trimmed Compose stack + boot scripts for the seven-day AWS demo |
 | `docs/architecture/` | Mermaid diagrams (C4, agents, sequences, ERD, deployment, threat model, demo) |
 | `docs/diagrams/index.html` | Styled Mermaid.js showcase of the headline diagrams |
-| `docs/adr/` | 34 architecture decision records (MADR template) |
+| `docs/adr/` | 35 architecture decision records (MADR template) |
 | `docs/costs.md` | AWS cost evidence: plans, Infracost scans, observed spend |
 | `benchmarks/`, `evals/` | Reproducible benchmark scripts + raw results; agent golden datasets |
 
