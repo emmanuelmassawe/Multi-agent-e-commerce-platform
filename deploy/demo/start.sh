@@ -1,0 +1,71 @@
+#!/bin/bash
+# Bring up the CLOS demo stack: pull images, migrate, seed, wait for health.
+# Plain bash: this file is embedded verbatim into EC2 user data (ADR 0034).
+set -euo pipefail
+cd /opt/clos
+
+log() { echo "[clos-demo-start] $*"; }
+
+set -a
+# shellcheck disable=SC1091
+. /opt/clos/.env
+set +a
+# shellcheck disable=SC1091
+. /opt/clos/.demo-meta
+
+REGISTRY=${CLOS_API_IMAGE%%/*}
+log "logging in to ${REGISTRY}"
+aws ecr get-login-password --region "$AWS_REGION" \
+  | docker login --username AWS --password-stdin "$REGISTRY"
+
+log "pulling images"
+docker compose pull
+
+log "starting services"
+docker compose up -d
+
+log "waiting for postgres"
+for _ in $(seq 1 60); do
+  if docker compose exec -T postgres pg_isready -U clos -d clos >/dev/null 2>&1; then
+    break
+  fi
+  sleep 2
+done
+docker compose exec -T postgres pg_isready -U clos -d clos
+
+log "applying schema migrations"
+docker compose run --rm --no-deps api alembic -c /app/alembic.ini upgrade head
+
+log "initializing LangGraph checkpoint tables"
+docker compose run --rm --no-deps api python scripts/setup_checkpointer.py
+
+log "seeding demo tenant and owner"
+docker compose run --rm --no-deps api python -m clos.adapters.db.seed
+
+log "waiting for API readiness"
+for _ in $(seq 1 60); do
+  if curl -fsS http://127.0.0.1:8000/health/ready >/dev/null 2>&1; then
+    break
+  fi
+  sleep 5
+done
+if ! curl -fsS http://127.0.0.1:8000/health/ready >/dev/null 2>&1; then
+  log "API did not become ready; see docker compose logs api"
+  echo "failed" > /var/lib/clos-demo/status.txt
+  exit 1
+fi
+
+log "waiting for dashboard"
+for _ in $(seq 1 30); do
+  if curl -fsS http://127.0.0.1/ >/dev/null 2>&1; then
+    break
+  fi
+  sleep 5
+done
+
+if [ -f /opt/clos/.demo-meta ] && grep -q '^PUBLIC_IP=' /opt/clos/.demo-meta; then
+  # shellcheck disable=SC1091
+  PUBLIC_IP=$(grep '^PUBLIC_IP=' /opt/clos/.demo-meta | cut -d= -f2)
+  log "demo stack ready at http://${PUBLIC_IP}"
+fi
+echo "ready $(date -u +%Y-%m-%dT%H:%M:%SZ)" > /var/lib/clos-demo/status.txt

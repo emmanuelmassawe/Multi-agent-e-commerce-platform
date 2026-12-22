@@ -5,6 +5,9 @@ COPY requirements.lock.txt ./
 RUN --mount=type=cache,target=/root/.cache/pip pip install --require-hashes -r requirements.lock.txt
 COPY src ./src
 COPY prompts ./prompts
+COPY alembic.ini ./
+COPY migrations ./migrations
+COPY scripts ./scripts
 RUN useradd --create-home --uid 10001 appuser
 USER appuser
 EXPOSE 8000

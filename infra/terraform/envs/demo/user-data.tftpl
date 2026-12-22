@@ -1,0 +1,117 @@
+#!/bin/bash
+# CLOS 7-day demo bootstrap (ADR 0034). Runs once via EC2 user data.
+set -uo pipefail
+mkdir -p /opt/clos/postgres-init /var/lib/clos-demo
+exec > >(tee -a /var/log/clos-demo-user-data.log) 2>&1
+
+echo "[clos-demo] installing docker"
+dnf install -y docker >/dev/null 2>&1 || dnf install -y docker
+systemctl enable --now docker
+
+if ! docker compose version >/dev/null 2>&1; then
+  dnf install -y docker-compose-plugin >/dev/null 2>&1 || true
+fi
+if ! docker compose version >/dev/null 2>&1; then
+  mkdir -p /usr/local/lib/docker/cli-plugins
+  curl -fsSL https://github.com/docker/compose/releases/download/v2.29.7/docker-compose-linux-x86_64 \
+    -o /usr/local/lib/docker/cli-plugins/docker-compose
+  chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+fi
+docker compose version
+
+echo "[clos-demo] writing stack files"
+cat > /opt/clos/docker-compose.yml <<'COMPOSE_EOF'
+${compose_yaml}
+COMPOSE_EOF
+cat > /opt/clos/start.sh <<'START_EOF'
+${start_sh}
+START_EOF
+cat > /opt/clos/autostop.sh <<'AUTOSTOP_EOF'
+${autostop_sh}
+AUTOSTOP_EOF
+cat > /opt/clos/postgres-init/01-create-app-role.sh <<'PGINIT_EOF'
+${postgres_init}
+PGINIT_EOF
+chmod 755 /opt/clos/start.sh /opt/clos/autostop.sh /opt/clos/postgres-init/01-create-app-role.sh
+
+echo "[clos-demo] generating secrets"
+JWT_SECRET=$(openssl rand -hex 32)
+PG_PASSWORD=$(openssl rand -hex 16)
+APP_PASSWORD=$(openssl rand -hex 16)
+SEED_PASSWORD=$(openssl rand -hex 12)
+EXPIRE_EPOCH=$(( $(date +%s) + ${ttl_days} * 86400 ))
+TOKEN=$(curl -s -X PUT -H "X-aws-ec2-metadata-token-ttl-seconds: 300" http://169.254.169.254/latest/api/token || true)
+PUBLIC_IP=$(curl -s -H "X-aws-ec2-metadata-token: $${TOKEN}" http://169.254.169.254/latest/meta-data/public-ipv4 || true)
+PUBLIC_IP=$${PUBLIC_IP:-unknown}
+
+cat > /opt/clos/.demo-meta <<META_EOF
+AWS_REGION=${aws_region}
+EXPIRE_EPOCH=$${EXPIRE_EPOCH}
+PUBLIC_IP=$${PUBLIC_IP}
+META_EOF
+chmod 600 /opt/clos/.demo-meta
+
+cat > /opt/clos/.env <<ENV_EOF
+APP_ENV=local
+LOG_LEVEL=INFO
+AWS_REGION=${aws_region}
+CLOS_API_IMAGE=${ecr_api_image}
+CLOS_WEB_IMAGE=${ecr_web_image}
+POSTGRES_PASSWORD=$${PG_PASSWORD}
+CLOS_APP_PASSWORD=$${APP_PASSWORD}
+DATABASE_URL=postgresql+asyncpg://clos_app:$${APP_PASSWORD}@postgres:5432/clos
+DATABASE_ADMIN_URL=postgresql+asyncpg://clos:$${PG_PASSWORD}@postgres:5432/clos
+AUTH_JWT_SECRET=$${JWT_SECRET}
+REDIS_URL=redis://redis:6379/0
+RABBITMQ_URL=amqp://clos:clos@rabbitmq:5672//
+QDRANT_URL=http://qdrant:6333
+INTEGRATIONS={}
+TENANT_REQUESTS_PER_MINUTE=240
+USER_REQUESTS_PER_MINUTE=60
+DELIVERY_MAX_ATTEMPTS=5
+SEED_TENANT_SLUG=demo-store
+SEED_OWNER_EMAIL=owner@example.com
+SEED_OWNER_PASSWORD=$${SEED_PASSWORD}
+ENV_EOF
+chmod 600 /opt/clos/.env
+
+cat > /var/lib/clos-demo/demo-credentials.txt <<CRED_EOF
+CLOS 7-day demo login (generated $(date -u +%Y-%m-%dT%H:%M:%SZ))
+Dashboard:   http://$${PUBLIC_IP}
+Tenant slug: demo-store
+Owner email: owner@example.com
+Owner password: $${SEED_PASSWORD}
+Auto-stop:   $(date -u -d @$${EXPIRE_EPOCH} +%Y-%m-%dT%H:%M:%SZ) (epoch $${EXPIRE_EPOCH})
+CRED_EOF
+chmod 600 /var/lib/clos-demo/demo-credentials.txt
+
+echo "[clos-demo] adding swap for t3.small headroom"
+if [ ! -f /swapfile ]; then
+  fallocate -l 2G /swapfile || dd if=/dev/zero of=/swapfile bs=1M count=2048
+  chmod 600 /swapfile
+  mkswap /swapfile >/dev/null
+  swapon /swapfile
+  grep -q '/swapfile' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+
+echo "[clos-demo] scheduling TTL auto-stop at day ${ttl_days}"
+cat > /etc/systemd/system/clos-demo-autostop.service <<UNIT_EOF
+[Unit]
+Description=CLOS 7-day demo TTL auto-stop
+After=docker.service
+
+[Service]
+Type=simple
+ExecStart=/opt/clos/autostop.sh
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
+UNIT_EOF
+systemctl daemon-reload
+systemctl enable --now clos-demo-autostop.service
+
+echo "[clos-demo] starting stack"
+nohup /opt/clos/start.sh > /var/log/clos-demo-start.log 2>&1 &
+echo "[clos-demo] user data complete"

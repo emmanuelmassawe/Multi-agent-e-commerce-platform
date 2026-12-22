@@ -1,0 +1,10 @@
+# Copy outside source control only with approved account access.
+# ssh_ingress_cidr is optional; leave it out to rely on Session Manager only.
+aws_region       = "eu-north-1"
+owner            = "REPLACE_WITH_OWNER"
+cost_center      = "REPLACE_WITH_COST_CENTER"
+instance_type    = "t3.small"
+ttl_days         = 7
+root_volume_gb   = 30
+image_tag        = "demo-0001"
+# ssh_ingress_cidr = "203.0.113.10/32"
