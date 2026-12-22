@@ -24,3 +24,7 @@ node_modules/
 **/backend.hcl
 **/crash.log
 
+
+# Playwright artifacts
+apps/web/test-results/
+apps/web/playwright-report/
