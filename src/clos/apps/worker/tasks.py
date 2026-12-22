@@ -7,6 +7,7 @@ from uuid import UUID
 
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from opentelemetry.trace import StatusCode
+from redis.asyncio import Redis
 from redis.exceptions import RedisError
 from sqlalchemy.engine import make_url
 
@@ -16,6 +17,7 @@ from clos.adapters.db.delivery import Journal
 from clos.adapters.db.run_snapshots import runners
 from clos.adapters.db.session import make_session_factory
 from clos.adapters.delivery_control import DeliveryPaused, check_active
+from clos.adapters.llm.cache import HybridLLMCache
 from clos.adapters.llm.factory import build_worker_llm
 from clos.adapters.notifications import AuditStreamNotifier
 from clos.agents.supervisor.graph import build_supervisor_graph, checkpoint_config
@@ -25,6 +27,18 @@ from clos.application.runs import execute_supervisor_run
 from clos.apps.worker.main import celery_app
 from clos.config import settings
 from clos.telemetry import flush_observations, run_observation
+
+_llm_cache: HybridLLMCache | None = None
+
+
+def _shared_llm_cache() -> HybridLLMCache:
+    """One process-wide hybrid LLM cache; each worker reuses its Redis client."""
+    global _llm_cache
+    if _llm_cache is None:
+        _llm_cache = HybridLLMCache(
+            Redis.from_url(settings.redis_url, socket_timeout=2, socket_connect_timeout=2)
+        )
+    return _llm_cache
 
 
 def _psycopg_url(url: str) -> str:
@@ -59,7 +73,7 @@ async def _execute(tenant_id: UUID, run_id: UUID, message: str) -> dict[str, obj
 async def _execute_graph(tenant_id: UUID, run_id: UUID, message: str) -> dict[str, object]:
     if settings.database_url is None:
         raise RuntimeError("DATABASE_URL is required by the agent worker")
-    llm = build_worker_llm(settings)
+    llm = build_worker_llm(settings, cache=_shared_llm_cache())
     factory = make_session_factory(settings.database_url)
     token = events.set(Journal(factory, tenant_id, run_id).emit)
     try:
@@ -127,7 +141,7 @@ async def _resume_graph(
 ) -> dict[str, object]:
     if settings.database_url is None:
         raise RuntimeError("DATABASE_URL is required by the agent worker")
-    llm = build_worker_llm(settings)
+    llm = build_worker_llm(settings, cache=_shared_llm_cache())
     factory = make_session_factory(settings.database_url)
     token = events.set(Journal(factory, tenant_id, run_id).emit)
     try:

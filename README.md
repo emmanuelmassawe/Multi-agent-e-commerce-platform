@@ -77,6 +77,16 @@ Full diagram set (C4 context/containers, agent components, supervisor state mach
 - 📖 Index: [`docs/architecture/`](docs/architecture/README.md) — Mermaid source of record, rendered and validated in CI
 - 🎨 Styled showcase (8 diagrams, Mermaid.js): open [`docs/diagrams/index.html`](docs/diagrams/index.html) in a browser — LinkedIn-ready white cards
 
+## Caching (hybrid tiers)
+
+| Cache | Tiers | Behaviour |
+|---|---|---|
+| **Embedding cache** | L1 process LRU (2,048) → L2 Redis (24 h TTL) | Memoises the local hashed embedding for Qdrant upserts and queries; keys are digests of normalised text; Redis outage or corrupt entries fall back to recomputation — it can never block ingestion or retrieval (ADR 0036) |
+| **LLM response cache** | Exact SHA-256 prompt replay → feature-space paraphrase match | 600 s TTLs, tenant+task scoping by construction, cosine ≥ 0.97 over the prompt's feature vector, bounded 64-candidate buckets; hits replay original token counts so budgets and usage records stay truthful; `CachingLLM` is fail-open — any cache error falls through to the provider (ADR 0036) |
+| **Session summary cache** | Redis | Customer context summaries keyed by a revision stamp, so edits and deletions invalidate them automatically |
+
+Local/test runs work with caching disabled (`cache=None`); the Celery worker holds one process-wide LLM cache per worker.
+
 ## API security & abuse protection
 
 The in-app API gateway (FastAPI) applies these controls to every request:
@@ -117,7 +127,7 @@ Honest limits: the gateway is in-app middleware — there is no external WAF yet
 | `deploy/demo/` | Trimmed Compose stack + boot scripts for the seven-day AWS demo |
 | `docs/architecture/` | Mermaid diagrams (C4, agents, sequences, ERD, deployment, threat model, demo) |
 | `docs/diagrams/index.html` | Styled Mermaid.js showcase of the headline diagrams |
-| `docs/adr/` | 35 architecture decision records (MADR template) |
+| `docs/adr/` | 36 architecture decision records (MADR template) |
 | `docs/costs.md` | AWS cost evidence: plans, Infracost scans, observed spend |
 | `benchmarks/`, `evals/` | Reproducible benchmark scripts + raw results; agent golden datasets |
 

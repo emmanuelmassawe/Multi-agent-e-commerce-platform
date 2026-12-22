@@ -8,6 +8,7 @@ from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from clos.adapters.db.memory import MemoryRepository
+from clos.adapters.embedding_cache import HybridEmbeddingCache
 from clos.adapters.qdrant import QdrantVectorStore
 from clos.adapters.session_cache import RedisSessionCache
 from clos.config import settings
@@ -23,6 +24,10 @@ async def memory_runtime(
     ):
         yield MemoryRepository(
             sessions,
-            QdrantVectorStore(client, settings.qdrant_collection),
+            QdrantVectorStore(
+                client,
+                settings.qdrant_collection,
+                embedding_cache=HybridEmbeddingCache(redis),
+            ),
             RedisSessionCache(redis),
         )

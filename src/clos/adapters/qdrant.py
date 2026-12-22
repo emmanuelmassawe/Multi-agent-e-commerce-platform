@@ -5,7 +5,7 @@ from uuid import UUID
 
 import httpx
 
-from clos.application.memory import DIMENSIONS, Point, features
+from clos.application.memory import DIMENSIONS, EmbeddingCachePort, Features, Point, features
 
 
 def match(key: str, value: str) -> dict[str, Any]:
@@ -17,10 +17,22 @@ def scope(tenant: UUID) -> dict[str, Any]:
 
 
 class QdrantVectorStore:
-    def __init__(self, client: httpx.AsyncClient, collection: str) -> None:
+    def __init__(
+        self,
+        client: httpx.AsyncClient,
+        collection: str,
+        *,
+        embedding_cache: EmbeddingCachePort | None = None,
+    ) -> None:
         self.client = client
         self.path = f"/collections/{collection}"
         self.initialized = False
+        self.embedding_cache = embedding_cache
+
+    async def _features(self, text: str) -> Features:
+        if self.embedding_cache is not None:
+            return await self.embedding_cache.get_or_compute(text)
+        return features(text)
 
     async def ensure(self) -> None:
         if self.initialized:
@@ -54,7 +66,7 @@ class QdrantVectorStore:
         for i in range(0, len(points), 64):
             batch = []
             for p in points[i : i + 64]:
-                vec = features(p.text)
+                vec = await self._features(p.text)
                 batch.append(
                     {
                         "id": str(p.id),
@@ -118,7 +130,7 @@ class QdrantVectorStore:
         self, tenant: UUID, customer: UUID, query: str, limit: int, *, hybrid: bool = True
     ) -> list[UUID]:
         await self.ensure()
-        vec = features(query)
+        vec = await self._features(query)
         if not vec.sparse:
             return []
         where = scope(tenant)
