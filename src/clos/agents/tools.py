@@ -120,7 +120,7 @@ class ToolSpec:
     risk_level: RiskLevel
     handler: ToolHandler
     timeout_seconds: float = 10.0
-    max_retries: int = 2
+    max_retries: int = 1
 
     def __post_init__(self) -> None:
         if not self.name.strip():
