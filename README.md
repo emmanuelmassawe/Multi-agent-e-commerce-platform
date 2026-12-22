@@ -72,6 +72,61 @@ flowchart TB
   class Sand run
 ```
 
+### Agent orchestration
+
+The supervisor graph is the heart of the platform: closed intent routing, parallel specialist fan-out, HITL interrupts for high-risk writes, and hard budget stops at every stage.
+
+```mermaid
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"ui-sans-serif, system-ui, sans-serif","primaryColor":"#dbeafe","primaryTextColor":"#1e3a8a","primaryBorderColor":"#2563eb","lineColor":"#64748b","secondaryColor":"#ede9fe","tertiaryColor":"#d1fae5"}}}%%
+flowchart TB
+  In["POST /v1/runs<br/>202 + run_id"] --> Classify["classify node<br/>input guardrails · budget gate<br/>closed intent routing"]
+  Classify -->|"selected agents"| Dispatch["Send() parallel fan-out"]
+  Dispatch --> Inv["Inventory<br/>stock, reorder, coverage"]
+  Dispatch --> Pri["Pricing<br/>margin floors, markdowns"]
+  Dispatch --> Log["Logistics<br/>shipments, delays"]
+  Dispatch --> Sup["Support<br/>RAG + evidence screening"]
+  Inv --> Agg
+  Pri --> Agg
+  Log --> Agg
+  Sup --> Agg
+  Agg["aggregate node<br/>response synthesis"] --> Out["output guardrails<br/>answer validation"]
+  Out -->|"live SSE"| Resp["Dashboard<br/>trace, tokens, approvals"]
+  Classify -.->|"policy / budget"| Stop["failed · budget_exceeded<br/>+ reason"]
+  Dispatch -.->|"write_high tool"| Hitl["HITL interrupt<br/>approve · reject · expire"]
+  Hitl -.->|"resume + input revalidation"| Dispatch
+
+  classDef app fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#4c1d95
+  classDef run fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#7c2d12
+  class Classify,Dispatch,Agg,Out app
+  class Stop,Hitl run
+```
+
+### Run lifecycle
+
+How one request travels end to end — transactional outbox, tenant-scoped dispatch, per-node Postgres checkpoints, and an SSE journal the dashboard tails:
+
+```mermaid
+sequenceDiagram
+  actor M as Merchant
+  participant API
+  participant DB as Postgres (runs + journal)
+  participant B as Beat dispatcher
+  participant Q as RabbitMQ
+  participant W as Worker (LangGraph)
+  M->>API: POST /v1/runs (Idempotency-Key)
+  API->>DB: run + outbox event (one transaction)
+  API-->>M: 202 Accepted + run_id
+  B->>DB: find tenants with pending jobs
+  B->>Q: dispatch tenant drain
+  Q->>W: deliver task
+  W->>DB: claim job · checkpoint every node
+  W-->>DB: journal events (tools, tokens, status)
+  M->>API: GET /v1/runs/{id}/events (SSE)
+  API->>DB: read journal after Last-Event-ID
+  API-->>M: SSE nodes, tool events, token usage
+  Note over W: write_high → interrupt → human approve → resume
+```
+
 Full diagram set (C4 context/containers, agent components, supervisor state machine, 10 sequence diagrams, ERD, deployment, threat model, seven-day demo):
 
 - 📖 Index: [`docs/architecture/`](docs/architecture/README.md) — Mermaid source of record, rendered and validated in CI
