@@ -10,6 +10,7 @@ Diagrams are maintained as Mermaid source and rendered in CI.
 - [06 — Initial ERD](06-erd.md)
 - [07 — Deployment](07-deployment.md)
 - [08 — Trust boundaries and threat model](08-security.md)
+- [09 — Seven-day demo topology and lifecycle](09-seven-day-demo.md)
 
 These diagrams describe the phased target. Phase 2 implements the supervisor graph and PostgreSQL checkpoint recovery; agent business actions arrive in Phase 3.
 

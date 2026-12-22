@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CLOS — Architecture Diagrams (Mermaid.js)</title>
+<style>
+  :root {
+    --page: #0f172a;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --accent: #2563eb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+    color: #e2e8f0;
+    min-height: 100vh;
+  }
+  header {
+    padding: 40px 24px 8px;
+    max-width: 1180px;
+    margin: 0 auto;
+  }
+  header h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; color: #f8fafc; }
+  header p { margin: 0; color: #94a3b8; font-size: 15px; line-height: 1.6; }
+  header code { background: #1e293b; padding: 1px 6px; border-radius: 6px; color: #7dd3fc; font-size: 13px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 16px 24px 64px; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 22px; }
+  @media (min-width: 980px) { .grid.two { grid-template-columns: 1fr 1fr; } }
+  .card {
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 16px;
+    padding: 20px 20px 12px;
+    box-shadow: 0 10px 30px rgba(2, 6, 23, 0.45);
+    overflow: auto;
+  }
+  .card h2 { margin: 0 0 4px; font-size: 17px; color: #0f172a; }
+  .card .sub { margin: 0 0 12px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .card pre.mermaid { background: transparent; margin: 0; text-align: center; }
+  footer { max-width: 1180px; margin: 0 auto; padding: 0 24px 40px; color: #64748b; font-size: 13px; }
+  footer a { color: #7dd3fc; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CLOS — Commerce &amp; Logistics Operating System</h1>
+  <p>Architecture diagrams rendered with <strong>Mermaid.js</strong> — source lives in <code>docs/architecture/</code> and is validated by CI. Screenshots of the white cards are LinkedIn-ready.</p>
+</header>
+
+<main>
+<div class="grid two">
+
+  <div class="card">
+    <h2>1 · System Context (C4)</h2>
+    <p class="sub">Who interacts with CLOS and what it talks to.</p>
+<pre class="mermaid">
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"ui-sans-serif, system-ui, sans-serif","fontSize":"14px","primaryColor":"#dbeafe","primaryTextColor":"#1e3a8a","primaryBorderColor":"#2563eb","lineColor":"#64748b","secondaryColor":"#ede9fe","tertiaryColor":"#d1fae5"}}}%%
+flowchart LR
+  Merchant["Merchant and staff"]
+  Customer["End customer"]
+  CLOS["CLOS multi-agent platform"]
+  Store["Shopify / WooCommerce"]
+  Carrier["Carriers"]
+  Competitor["Competitor price sources"]
+  LLM["Gemini via LLMPort"]
+  Notify["Email / WhatsApp"]
+
+  Merchant -->|operations and approvals| CLOS
+  Customer -->|support conversations| CLOS
+  CLOS <-->|catalog, stock, orders| Store
+  CLOS <-->|tracking and booking| Carrier
+  CLOS -->|price observations| Competitor
+  CLOS -->|LLM inference with budgets and fallback| LLM
+  CLOS -->|approved notifications| Notify
+
+  classDef sys fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a
+  classDef actor fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+  classDef ext fill:#f1f5f9,stroke:#94a3b8,stroke-width:1.5px,color:#334155
+  class CLOS sys
+  class Merchant,Customer actor
+  class Store,Carrier,Competitor,LLM,Notify ext
+</pre>
+  </div>
+
+  <div class="card">
+    <h2>2 · Containers &amp; Technology Stack</h2>
+    <p class="sub">Hexagonal architecture: FastAPI core, LangGraph agents, Postgres as source of truth, Qdrant as derived index.</p>
+<pre class="mermaid">
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"ui-sans-serif, system-ui, sans-serif","fontSize":"14px","primaryColor":"#dbeafe","primaryTextColor":"#1e3a8a","primaryBorderColor":"#2563eb","lineColor":"#64748b","secondaryColor":"#ede9fe","tertiaryColor":"#d1fae5"}}}%%
+flowchart TB
+  Web["Next.js 16 + TypeScript dashboard<br/>approvals inbox, live trace, KPIs"]
+  API["FastAPI + Pydantic v2 + SQLAlchemy async<br/>SSE and WebSocket streaming"]
+  Worker["Celery workers + Beat<br/>background jobs and schedules"]
+  Graph["LangGraph supervisor and agent graphs<br/>Postgres checkpointer, interrupt approvals"]
+  PG[("PostgreSQL 16<br/>source of truth, RLS, checkpoints")]
+  Q[("Qdrant<br/>tenant-scoped hybrid vector index")]
+  R[("Redis<br/>cache, quotas, short-term memory")]
+  MQ[("RabbitMQ 4")]
+  Sand["Isolated Docker sandbox<br/>no network, resource limits"]
+
+  Web -->|tenant-scoped read models, approvals| API
+  API --> PG
+  API -->|pause controls| R
+  API --> MQ
+  MQ --> Worker --> Graph
+  Graph --> PG
+  Graph --> Q
+  Graph --> Sand
+
+  classDef web fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a
+  classDef app fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#4c1d95
+  classDef data fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
+  classDef run fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#7c2d12
+  class Web web
+  class API,Worker,Graph app
+  class PG,Q,R,MQ data
+  class Sand run
+</pre>
+  </div>
+
+  <div class="card">
+    <h2>3 · Multi-Agent Supervisor Orchestration</h2>
+    <p class="sub">Intent classification → parallel specialist agents → aggregation, with hard budgets and durable checkpoints.</p>
+<pre class="mermaid">
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"ui-sans-serif, system-ui, sans-serif","fontSize":"14px","primaryColor":"#dbeafe","primaryTextColor":"#1e3a8a","primaryBorderColor":"#2563eb","lineColor":"#64748b","secondaryColor":"#ede9fe","tertiaryColor":"#d1fae5"}}}%%
+flowchart TB
+  Req["Untrusted merchant request"]
+  Guard["Validate input + tenant scope"]
+  Budget{"Run budget and<br/>kill switch OK?"}
+  Classify["Versioned intent prompt<br/>via LLMPort with fallback"]
+
+  subgraph Agents["Parallel specialist agents (LangGraph Send)"]
+    direction LR
+    Inv["Inventory agent<br/>stockout forecast, reorder proposals"]
+    Price["Pricing agent<br/>competitor match, margin rules"]
+    Logi["Logistics agent<br/>tracking, delay detection"]
+    Supp["Support agent<br/>RAG drafts with PII guardrails"]
+  end
+
+  Tools["Typed tool registry<br/>Pydantic + risk levels + idempotency"]
+  Check[("Postgres checkpointer<br/>tenant/run thread")]
+  Approve{"write_high tool?"}
+  HITL["Human approval interrupt<br/>notify, await, revalidate"]
+  Agg["Aggregate + schema validation"]
+  Resp["Schema-valid response"]
+
+  Req --> Guard --> Budget
+  Budget -->|exceeded| Stop["Stopped with clear error"]
+  Budget -->|ok| Classify
+  Classify --> Inv & Price & Logi & Supp
+  Inv --> Tools
+  Price --> Tools
+  Logi --> Tools
+  Supp --> Tools
+  Tools --> Check
+  Tools --> Approve
+  Approve -->|yes| HITL --> Agg
+  Approve -->|read or write_low| Agg
+  Inv --> Agg
+  Price --> Agg
+  Logi --> Agg
+  Supp --> Agg
+  Agg --> Resp
+
+  classDef stop fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
+  classDef dec fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+  classDef agent fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#4c1d95
+  classDef ok fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
+  class Stop stop
+  class Budget,Approve dec
+  class Inv,Price,Logi,Supp agent
+  class Resp ok
+</pre>
+  </div>
+
+  <div class="card">
+    <h2>4 · Human-in-the-Loop Approval Sequence</h2>
+    <p class="sub">High-risk writes pause the graph; resume only after the exact approved input is revalidated.</p>
+<pre class="mermaid">
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"ui-sans-serif, system-ui, sans-serif","fontSize":"14px","actorBkg":"#dbeafe","actorBorder":"#2563eb","actorTextColor":"#1e3a8a","signalColor":"#334155","signalTextColor":"#0f172a","noteBkgColor":"#fef3c7","noteBorderColor":"#d97706","noteTextColor":"#78350f","activationBkgColor":"#ede9fe","activationBorderColor":"#7c3aed"}}}%%
+sequenceDiagram
+  participant M as Merchant
+  participant W as Dashboard
+  participant API as FastAPI
+  participant G as LangGraph run
+  participant DB as PostgreSQL
+  participant Q as Queue
+
+  M->>W: request price change above threshold
+  W->>API: POST /v1/runs (Idempotency-Key)
+  API->>DB: insert run + outbox
+  API->>Q: enqueue run
+  Q->>G: worker picks run
+  G->>G: classify, route, execute tools
+  G->>DB: persist approval_request + audit event
+  G-->>W: SSE event approval_required
+  W->>M: show approval card
+  M->>W: approve
+  W->>API: POST approval decision
+  API->>DB: record decision
+  API->>G: resume graph (interrupt)
+  G->>G: revalidate tool input, tenant, expiry, kill switch
+  G->>DB: execute write + audit
+  G-->>W: SSE event run_completed
+  W-->>M: result with explanation
+</pre>
+  </div>
+
+  <div class="card">
+    <h2>5 · Customer Memory &amp; RAG Pipeline</h2>
+    <p class="sub">Postgres is the source of truth; Qdrant is a rebuildable derived index synced via the outbox. Every query is tenant-filtered.</p>
+<pre class="mermaid">
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"ui-sans-serif, system-ui, sans-serif","fontSize":"14px","primaryColor":"#dbeafe","primaryTextColor":"#1e3a8a","primaryBorderColor":"#2563eb","lineColor":"#64748b","secondaryColor":"#ede9fe","tertiaryColor":"#d1fae5"}}}%%
+flowchart LR
+  Up["Policy / document upload"] --> PG[("PostgreSQL<br/>documents, chunks, metadata")]
+  PG --> Outbox["Outbox events<br/>idempotent upserts"]
+  Outbox --> Sync["Sync worker<br/>add, update, delete"]
+  Sync --> Q[("Qdrant derived index<br/>dense + sparse vectors")]
+  Q --> Reindex["Rebuild job<br/>from Postgres at any time"]
+
+  Ask["Support question<br/>tenant + customer scope"] --> Hybrid["Hybrid retrieval<br/>tenant_id filter always applied"]
+  Q --> Hybrid
+  PG -->|authorized source text| Hydrate["Evidence hydration"]
+  Hybrid --> Hydrate
+  Hydrate --> Guard["PII and injection guardrails"]
+  Guard --> Draft["Draft answer only<br/>no fabricated evidence"]
+  Draft --> Audit[("Audit log")]
+
+  Del["Delete customer data"] --> PG
+  Del --> Q
+  Del --> Redis[("Redis evict")]
+  Del --> Audit
+
+  classDef data fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
+  classDef flow fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a
+  classDef safe fill:#fee2e2,stroke:#dc2626,stroke-width:2px,color:#7f1d1d
+  class PG,Q,Redis data
+  class Ask,Hybrid,Hydrate,Draft flow
+  class Guard,Del,Audit safe
+</pre>
+  </div>
+
+  <div class="card">
+    <h2>6 · AWS 7-Day Demo Topology (ADR 0034)</h2>
+    <p class="sub">One EC2 instance reuses the applied foundation — no ALB, NAT, RDS or endpoints. Auto-stops at day 7, destroyed after.</p>
+<pre class="mermaid">
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"ui-sans-serif, system-ui, sans-serif","fontSize":"14px","primaryColor":"#dbeafe","primaryTextColor":"#1e3a8a","primaryBorderColor":"#2563eb","lineColor":"#64748b","secondaryColor":"#ede9fe","tertiaryColor":"#d1fae5"}}}%%
+flowchart TB
+  subgraph AWS["AWS eu-north-1 — account 151620905426"]
+    subgraph F["Applied dev foundation — unchanged"]
+      VPC["VPC 10.20.0.0/16<br/>public / app / data subnets"]
+      ECR[("ECR clos-dev/api, clos-dev/web<br/>immutable demo-* tags")]
+      State[("S3 state + KMS<br/>clos/demo/terraform.tfstate")]
+      Budget["AWS Budgets $20<br/>80% / 100% alerts"]
+    end
+    subgraph I["Single EC2 t3.small — 7-day demo"]
+      AutoStop["clos-demo-autostop<br/>shutdown at day 7"]
+      subgraph C["Docker Compose"]
+        direction TB
+        WebUI[("Next.js :80")]
+        API2[("FastAPI :8000 internal")]
+        Jobs[("Celery worker + Beat")]
+        PG2[("PostgreSQL 16")]
+        R2[("Redis")]
+        MQ2[("RabbitMQ")]
+        QD[("Qdrant")]
+      end
+      Env[".env secrets at boot<br/>never in state or git"]
+    end
+    SG["Security group<br/>port 80 world, SSH optional"]
+  end
+
+  You["Your browser — HTTP"] --> SG --> WebUI
+  WebUI -->|"/api/backend proxy"| API2
+  API2 --> PG2 & R2 & QD
+  Jobs --> MQ2 & PG2 & QD & R2
+  I --> ECR
+  I --> State
+  Budget -.->|alerts only| F
+  AutoStop -->|day 7| I
+
+  classDef aws fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a
+  classDef demo fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#4c1d95
+  classDef data fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
+  classDef gate fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+  class VPC,SG,Budget aws
+  class AutoStop,Env demo
+  class ECR,State,PG2,R2,MQ2,QD,WebUI,API2,Jobs data
+  class AutoStop gate
+</pre>
+  </div>
+
+  <div class="card">
+    <h2>7 · 7-Day Lifecycle</h2>
+    <p class="sub">Deploy day 0 → live demo window → self-stop at day 7 → terraform destroy leaves nothing behind.</p>
+<pre class="mermaid">
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"ui-sans-serif, system-ui, sans-serif","fontSize":"14px","primaryColor":"#dbeafe","primaryTextColor":"#1e3a8a","primaryBorderColor":"#2563eb","lineColor":"#64748b","grid":"#e2e8f0","todayMarker":"#dc2626"}}}%%
+gantt
+    title CLOS 7-day demo — bounded AWS usage
+    dateFormat YYYY-MM-DD
+    axisFormat %b %d
+    todayMarker off
+    section Day 0
+    Build and push demo images      :milestone, m1, 2026-12-09, 0d
+    Infracost plan review           :crit, r1, 2026-12-09, 1d
+    Terraform apply and boot        :active, a1, 2026-12-09, 1d
+    section Demo window
+    Dashboard live (HTTP)           :active, d1, 2026-12-10, 6d
+    section Day 7
+    Auto-stop shutdown              :milestone, m2, 2026-12-16, 0d
+    terraform destroy               :crit, x1, 2026-12-16, 1d
+    section Evidence
+    Record observed spend           :e1, 2026-12-17, 1d
+</pre>
+  </div>
+
+  <div class="card">
+    <h2>8 · Cost Discipline — Measured Numbers</h2>
+    <p class="sub">Every figure comes from Infracost runs recorded in <code>docs/costs.md</code>; the demo plan is scanned before apply.</p>
+<pre class="mermaid">
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"ui-sans-serif, system-ui, sans-serif","fontSize":"14px","primaryColor":"#dbeafe","primaryTextColor":"#1e3a8a","primaryBorderColor":"#2563eb","lineColor":"#64748b"}}}%%
+flowchart TB
+  subgraph S1["Point-solution stack — owner reference"]
+    direction LR
+    A1["~$1,500 / mo<br/>support + repricing + inventory tools<br/>no shared data or audit trail"]
+  end
+  subgraph S2["CLOS full platform — Infracost floor"]
+    direction LR
+    B1["$266.62 / mo<br/>ALB + NAT + 6 Fargate tasks + RDS<br/>+ Redis + Amazon MQ + EC2 (measured)"]
+    B2["$127.56 / mo first plan<br/>rejected: VPC endpoints $91.98<br/>+ NAT $33.58 (measured)"]
+    B3["$4.693 / mo idle foundation<br/>applied — actual spend $0 (measured)"]
+  end
+  subgraph S3["CLOS 7-day demo — ADR 0034"]
+    direction LR
+    C1["1x t3.small + 30 GB gp3<br/>no ALB, NAT, RDS, endpoints<br/>Infracost scan required before apply"]
+  end
+  S1 -->|"~82% lower run-rate"| S3
+  S2 -->|"cost gate ADR 0033"| S3
+  C2["AWS Budgets $20/mo target<br/>80% and 100% email alerts"] -.-> S2
+
+  classDef warn fill:#fef3c7,stroke:#d97706,stroke-width:2px,color:#78350f
+  classDef good fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
+  classDef info fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a
+  classDef demo fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#4c1d95
+  class A1,B2 warn
+  class B1,B3 info
+  class C1 demo
+  class C2 good
+</pre>
+  </div>
+
+</div>
+</main>
+
+<footer>
+  Generated from the repository at <code>docs/diagrams/index.html</code>. Mermaid source of record: <a href="../architecture/">docs/architecture/</a> (CI-rendered with Mermaid CLI). Cost figures: <a href="../costs.md">docs/costs.md</a>.
+</footer>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true, securityLevel: "strict", theme: "neutral" });
+</script>
+</body>
+</html>

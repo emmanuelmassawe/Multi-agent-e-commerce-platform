@@ -25,7 +25,7 @@ jobs:
         run: terraform fmt -check -recursive infra/terraform
       - name: Validate all roots without AWS credentials
         run: |
-          for root in infra/terraform/bootstrap infra/terraform/envs/dev infra/terraform/envs/staging infra/terraform/envs/prod; do
+          for root in infra/terraform/bootstrap infra/terraform/envs/dev infra/terraform/envs/staging infra/terraform/envs/prod infra/terraform/envs/demo; do
             terraform -chdir="$root" init -backend=false -input=false -lockfile=readonly
             terraform -chdir="$root" validate -no-color
           done
@@ -36,7 +36,7 @@ jobs:
           tflint_version: v0.63.0
       - name: TFLint each root
         run: |
-          for root in infra/terraform/bootstrap infra/terraform/envs/dev infra/terraform/envs/staging infra/terraform/envs/prod; do
+          for root in infra/terraform/bootstrap infra/terraform/envs/dev infra/terraform/envs/staging infra/terraform/envs/prod infra/terraform/envs/demo; do
             tflint --chdir="$root" --format=compact
           done
       - uses: actions/setup-python@v5
