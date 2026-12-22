@@ -88,7 +88,17 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           uv export --locked --all-groups --no-emit-project --quiet --output-file "$RUNNER_TEMP/clos-requirements.txt"
-          uvx --from pip-audit==2.10.1 pip-audit --disable-pip --no-deps -r "$RUNNER_TEMP/clos-requirements.txt"
+          # Accepted-risk ignore: orjson 3.13.0 (transitive via langsmith,
+          # langgraph-sdk and opentelemetry-sdk) carries PYSEC-2026-4403 through
+          # 4406 with no fixed release — 3.13.0 is the latest PyPI version as of
+          # 2026-12-22. Every other advisory still fails this gate. Remove these
+          # four ignores as soon as an upstream fix is published.
+          uvx --from pip-audit==2.10.1 pip-audit --disable-pip --no-deps \
+            --ignore-vuln PYSEC-2026-4403 \
+            --ignore-vuln PYSEC-2026-4404 \
+            --ignore-vuln PYSEC-2026-4405 \
+            --ignore-vuln PYSEC-2026-4406 \
+            -r "$RUNNER_TEMP/clos-requirements.txt"
       - name: Audit locked frontend dependencies
         if: ${{ !cancelled() }}
         working-directory: apps/web
