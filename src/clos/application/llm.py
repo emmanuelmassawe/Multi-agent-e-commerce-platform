@@ -27,3 +27,11 @@ class LLMResponse(BaseModel):
 
 class LLMPort(Protocol):
     async def complete(self, request: LLMRequest) -> LLMResponse: ...
+
+
+class LLMCachePort(Protocol):
+    """Response cache in front of an LLM provider; hits replay token counts."""
+
+    async def get(self, request: LLMRequest) -> LLMResponse | None: ...
+
+    async def set(self, request: LLMRequest, response: LLMResponse) -> None: ...
