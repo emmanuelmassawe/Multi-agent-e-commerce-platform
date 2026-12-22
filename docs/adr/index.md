@@ -15,6 +15,7 @@
 | [0011](0011-guardrails.md) | Guardrails interface | accepted |
 | [0012](0012-sandbox.md) | Sandboxed execution | accepted |
 | [0013](0013-llm-port-fallback.md) | LLM port, Gemini adapter, and key fallback | accepted |
+| [0014](0014-phase1-identity-and-persistence.md) | Phase 1 identity and persistence model | accepted |
 | [0015](0015-agent-runtime-budget-and-tools.md) | Agent runtime budgets and typed tools | accepted |
 | [0016](0016-phase3-agent-boundaries.md) | Phase 3 agent boundaries and tenant-scoped ports | accepted |
 | [0017](0017-memory-projection.md) | Customer memory projection, scoped retrieval and erasure | accepted |
@@ -34,3 +35,4 @@
 | [0031](0031-idle-dev-network-cost.md) | Defer paid dev egress until workloads exist | accepted |
 | [0032](0032-state-access-audit.md) | CloudTrail audit of Terraform state object access | accepted |
 | [0033](0033-live-hosting-budget-gate.md) | Live hosting under the account budget | proposed |
+| [0034](0034-seven-day-single-ec2-demo.md) | Seven-day single-EC2 demo under the budget gate | accepted |

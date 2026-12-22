@@ -14,12 +14,40 @@ set +a
 . /opt/clos/.demo-meta
 
 REGISTRY=${CLOS_API_IMAGE%%/*}
+# The instance profile can take a few seconds to propagate on first boot,
+# and registry pulls may see transient network errors: retry both.
 log "logging in to ${REGISTRY}"
-aws ecr get-login-password --region "$AWS_REGION" \
-  | docker login --username AWS --password-stdin "$REGISTRY"
+logged_in=""
+for attempt in $(seq 1 6); do
+  if aws ecr get-login-password --region "$AWS_REGION" \
+      | docker login --username AWS --password-stdin "$REGISTRY"; then
+    logged_in=1
+    break
+  fi
+  log "ECR login attempt ${attempt} failed; retrying in 10s"
+  sleep 10
+done
+if [ -z "$logged_in" ]; then
+  log "ECR login failed after retries"
+  echo "failed" > /var/lib/clos-demo/status.txt
+  exit 1
+fi
 
 log "pulling images"
-docker compose pull
+pulled=""
+for attempt in $(seq 1 3); do
+  if docker compose pull; then
+    pulled=1
+    break
+  fi
+  log "image pull attempt ${attempt} failed; retrying in 15s"
+  sleep 15
+done
+if [ -z "$pulled" ]; then
+  log "image pull failed after retries"
+  echo "failed" > /var/lib/clos-demo/status.txt
+  exit 1
+fi
 
 log "starting services"
 docker compose up -d
