@@ -47,6 +47,7 @@ flowchart TB
   API["FastAPI + Pydantic v2<br/>SSE / WebSocket streaming"]
   Worker["Celery workers + Beat"]
   Graph["LangGraph supervisor + agent graphs<br/>Postgres checkpointer, interrupt approvals"]
+  MCP["MCP server (stdio)<br/>read-only tools for AI clients"]
   PG[("PostgreSQL 16<br/>source of truth, RLS, checkpoints")]
   Q[("Qdrant<br/>tenant-scoped hybrid vector index")]
   R[("Redis<br/>cache, quotas, memory")]
@@ -61,13 +62,16 @@ flowchart TB
   Graph --> PG
   Graph --> Q
   Graph --> Sand
+  MCP -->|same read models, RLS| PG
+  MCP --> Q
+  MCP --> R
 
   classDef web fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a
   classDef app fill:#ede9fe,stroke:#7c3aed,stroke-width:2px,color:#4c1d95
   classDef data fill:#d1fae5,stroke:#059669,stroke-width:2px,color:#064e3b
   classDef run fill:#ffedd5,stroke:#ea580c,stroke-width:2px,color:#7c2d12
   class Web web
-  class API,Worker,Graph app
+  class API,Worker,Graph,MCP app
   class PG,Q,R,MQ data
   class Sand run
 ```
@@ -142,6 +146,19 @@ Full diagram set (C4 context/containers, agent components, supervisor state mach
 
 Local/test runs work with caching disabled (`cache=None`); the Celery worker holds one process-wide LLM cache per worker.
 
+## MCP server
+
+`clos.apps.mcp_server` exposes the operational reads to MCP clients (Claude Desktop, inspectors, agent hosts) over **stdio** — the client spawns the process, so v1 opens no port and needs no certificates (ADR 0037):
+
+| Tool | Mirrors |
+|---|---|
+| `dashboard_overview` | `GET /v1/dashboard/overview` |
+| `list_shipments`, `list_inventory_alerts`, `list_price_recommendations` | the matching dashboard list endpoints (cursor pagination included) |
+| `get_run_status` | `GET /v1/runs/{run_id}` |
+| `search_customer_memory` | semantic search over one customer's memory chunks |
+
+The tools call the **same** `clos.apps.read_models` functions as the FastAPI routes, inside `tenant_session`, so PostgreSQL RLS scopes every query to the `tenant_id` the tool is given; ids are parsed as UUIDs before any connection is attempted. It is read-only by design — writes, approvals, and run admission stay on the REST API. Start it with `python -m clos.apps.mcp_server` (requires `DATABASE_URL`); an HTTP transport with authentication is deferred to the deployment phase.
+
 ## API security & abuse protection
 
 The in-app API gateway (FastAPI) applies these controls to every request:
@@ -174,7 +191,7 @@ Honest limits: the gateway is in-app middleware — there is no external WAF yet
 
 | Path | Purpose |
 |---|---|
-| `src/clos/` | Application: `domain` · `application` · `adapters` · `agents` (supervisor + 4 specialists) · `apps` (API, worker) |
+| `src/clos/` | Application: `domain` · `application` · `adapters` · `agents` (supervisor + 4 specialists) · `apps` (API, worker, MCP server) |
 | `apps/web/` | Next.js merchant dashboard |
 | `prompts/` | Versioned prompt files (every change needs an eval run) |
 | `migrations/` | Alembic schema migrations (7 revisions) |
@@ -182,7 +199,7 @@ Honest limits: the gateway is in-app middleware — there is no external WAF yet
 | `deploy/demo/` | Trimmed Compose stack + boot scripts for the seven-day AWS demo |
 | `docs/architecture/` | Mermaid diagrams (C4, agents, sequences, ERD, deployment, threat model, demo) |
 | `docs/diagrams/index.html` | Styled Mermaid.js showcase of the headline diagrams |
-| `docs/adr/` | 36 architecture decision records (MADR template) |
+| `docs/adr/` | 37 architecture decision records (MADR template) |
 | `docs/costs.md` | AWS cost evidence: plans, Infracost scans, observed spend |
 | `benchmarks/`, `evals/` | Reproducible benchmark scripts + raw results; agent golden datasets |
 

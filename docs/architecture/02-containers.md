@@ -7,6 +7,7 @@ flowchart TB
   API[FastAPI API and SSE / WebSocket]
   Worker[Celery workers and scheduler]
   Graph[Supervisor and agent graphs]
+  MCP["MCP server (stdio): read-only tools for AI clients"]
   PG[(PostgreSQL 16: source of truth and checkpoints)]
   Q[(Qdrant: derived vector index)]
   R[(Redis: cache and short-term memory)]
@@ -25,6 +26,9 @@ flowchart TB
   Graph --> PG
   Graph --> Q
   Graph --> Sand
+  MCP -->|same read models, RLS| PG
+  MCP --> Q
+  MCP --> R
   API --> LF
   Worker --> LF
   API --> P

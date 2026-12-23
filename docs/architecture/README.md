@@ -9,7 +9,7 @@ The system follows hexagonal/clean architecture (`domain` ← `application` ← 
 | # | Diagram | File | What it shows |
 |---|---|---|---|
 | 01 | C4 context | [01-context.md](01-context.md) | Merchants, customers, stores, carriers, LLM and notification boundaries |
-| 02 | C4 containers | [02-containers.md](02-containers.md) | Dashboard, API, workers, graphs, PostgreSQL, Qdrant, Redis, RabbitMQ, Langfuse, Prometheus/Grafana, sandbox |
+| 02 | C4 containers | [02-containers.md](02-containers.md) | Dashboard, API, workers, graphs, MCP server, PostgreSQL, Qdrant, Redis, RabbitMQ, Langfuse, Prometheus/Grafana, sandbox |
 | 03 | Agent components | [03-agent-components.md](03-agent-components.md) | Per-agent runners, typed tools, policies, versioned prompts, guardrails, Phase 2 runtime |
 | 04 | Supervisor graph | [04-supervisor-graph.md](04-supervisor-graph.md) | LangGraph state machine: budgets, intent routing, parallel branches, approval interrupt/resume, validation |
 | 05 | Sequences | [05-sequences.md](05-sequences.md) | Run lifecycle, HITL approval/resume, shipment-delay cross-agent flow, RAG ingestion/retrieval, outbox sync (10 diagrams) |
