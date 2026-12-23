@@ -27,7 +27,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from clos.adapters.db.approvals import SQLApprovalWorkflow
 from clos.adapters.db.delivery import Journal, enqueue, replay, submit_run
-from clos.adapters.db.models import AgentRun, AsyncJob, Tenant
+from clos.adapters.db.models import AsyncJob, Tenant
 from clos.adapters.db.session import tenant_session
 from clos.adapters.delivery_control import DeliveryPaused, check_active
 from clos.application.approvals import ApprovalNotFound
@@ -35,6 +35,7 @@ from clos.application.auth import AuthenticationError, Principal
 from clos.application.delivery import JobConflict, verified
 from clos.application.guardrails import PolicyViolation
 from clos.application.integration_events import OrderCreated, TrackingUpdate
+from clos.apps import read_models
 from clos.apps.api.auth_routes import authenticate, get_auth_service, get_principal
 from clos.apps.api.limits import enforce
 from clos.apps.api.memory_metrics import rejected_runs
@@ -95,15 +96,10 @@ async def create(
 @router.get("/runs/{run_id}", operation_id="getRun")
 async def status(run_id: UUID, principal: Auth, request: Request) -> dict[str, Any]:
     require(principal, "read")
-    async with tenant_session(factory(request), principal.tenant_id) as db:
-        run = await db.get(AgentRun, run_id)
-        if not run:
-            raise HTTPException(404, "Run not found")
-        return {
-            "run_id": run.id,
-            "status": run.status,
-            "response": (run.explanation or {}).get("response"),
-        }
+    try:
+        return await read_models.run_status(factory(request), principal.tenant_id, run_id)
+    except LookupError as exc:
+        raise HTTPException(404, "Run not found") from exc
 
 
 @router.get("/runs/{run_id}/events", operation_id="streamRunEvents")

@@ -38,3 +38,4 @@
 | [0034](0034-seven-day-single-ec2-demo.md) | Seven-day single-EC2 demo under the budget gate | accepted |
 | [0035](0035-login-brute-force-lockout.md) | Login brute-force lockout and per-IP throttle | accepted |
 | [0036](0036-hybrid-embedding-and-llm-caching.md) | Hybrid embedding and LLM response caching | accepted |
+| [0037](0037-mcp-server.md) | Read-only MCP server for operational reads | accepted |
