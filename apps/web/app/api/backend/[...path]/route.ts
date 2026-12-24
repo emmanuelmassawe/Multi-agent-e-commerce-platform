@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { sessionCookieOptions } from "../../../../lib/cookies";
+
 const apiUrl = process.env.CLOS_API_URL ?? "http://127.0.0.1:8000";
 const readable = [
   /^auth\/me$/,
@@ -70,9 +72,14 @@ async function forward(request: NextRequest, path: string[], method: "GET" | "PO
     },
   });
   if (rotated) {
-    const options = { httpOnly: true, sameSite: "strict" as const, secure: process.env.NODE_ENV === "production", path: "/" };
-    response.cookies.set("clos_access", rotated.access_token, { ...options, maxAge: 15 * 60 });
-    response.cookies.set("clos_refresh", rotated.refresh_token, { ...options, maxAge: 30 * 86400 });
+    response.cookies.set("clos_access", rotated.access_token, {
+      ...sessionCookieOptions,
+      maxAge: 15 * 60,
+    });
+    response.cookies.set("clos_refresh", rotated.refresh_token, {
+      ...sessionCookieOptions,
+      maxAge: 30 * 86400,
+    });
   }
   return response;
 }

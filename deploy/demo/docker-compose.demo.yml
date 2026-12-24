@@ -92,6 +92,7 @@ services:
     stop_grace_period: 30s
     environment:
       CLOS_API_URL: http://api:8000
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
     ports:
       - "80:3000"
     depends_on:

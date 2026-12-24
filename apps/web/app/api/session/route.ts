@@ -1,12 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { sessionCookieOptions } from "../../../lib/cookies";
+
 const apiUrl = process.env.CLOS_API_URL ?? "http://127.0.0.1:8000";
-const cookieOptions = {
-  httpOnly: true,
-  sameSite: "strict" as const,
-  secure: process.env.NODE_ENV === "production",
-  path: "/",
-};
 
 export async function POST(request: NextRequest) {
   const origin = request.headers.get("origin");
@@ -30,8 +26,14 @@ export async function POST(request: NextRequest) {
   }
   const tokens = (await upstream.json()) as { access_token: string; refresh_token: string };
   const response = NextResponse.json({ ok: true });
-  response.cookies.set("clos_access", tokens.access_token, { ...cookieOptions, maxAge: 15 * 60 });
-  response.cookies.set("clos_refresh", tokens.refresh_token, { ...cookieOptions, maxAge: 30 * 86400 });
+  response.cookies.set("clos_access", tokens.access_token, {
+    ...sessionCookieOptions,
+    maxAge: 15 * 60,
+  });
+  response.cookies.set("clos_refresh", tokens.refresh_token, {
+    ...sessionCookieOptions,
+    maxAge: 30 * 86400,
+  });
   return response;
 }
 
