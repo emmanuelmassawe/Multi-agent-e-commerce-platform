@@ -65,6 +65,9 @@ AUTH_JWT_SECRET=$${JWT_SECRET}
 REDIS_URL=redis://redis:6379/0
 RABBITMQ_URL=amqp://clos:clos@rabbitmq:5672//
 QDRANT_URL=http://qdrant:6333
+# The demo serves plain HTTP (ADR 0034); browsers refuse Secure cookies from
+# a public http:// origin, so the web session must not mark them Secure.
+COOKIE_SECURE=false
 INTEGRATIONS={}
 TENANT_REQUESTS_PER_MINUTE=240
 USER_REQUESTS_PER_MINUTE=60

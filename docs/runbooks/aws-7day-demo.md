@@ -60,6 +60,7 @@ If anything misbehaves: `aws ec2 stop-instances --instance-ids <id> --region eu-
 ## Security notes
 
 - HTTP only, no TLS: acceptable for a bounded demo with a random JWT secret; do not reuse the URL beyond the TTL.
+- The generated `.env` sets `COOKIE_SECURE=false` so the web session cookies work over plain HTTP — browsers reject `Secure` cookies from a public `http://` origin, which would otherwise make login loop. Production deployments must leave `COOKIE_SECURE` unset (Secure remains the default).
 - Secrets are generated on the instance at first boot and never enter Terraform state or git.
 - SSH is off unless `ssh_ingress_cidr` is set; prefer Session Manager.
 - No PII, no real customer data, no production integrations (`INTEGRATIONS={}`).
