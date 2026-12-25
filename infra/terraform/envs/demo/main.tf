@@ -49,15 +49,6 @@ resource "aws_security_group" "demo" {
   }
 }
 
-resource "aws_vpc_security_group_ingress_rule" "demo_http" {
-  # checkov:skip=CKV_AWS_260: HTTP-only dashboard for a bounded 7-day demo under ADR 0034; TLS and an ALB edge are deferred to the reviewed live plan.
-  security_group_id = aws_security_group.demo.id
-  description       = "Demo dashboard over HTTP for the TTL window (ADR 0034)"
-  cidr_ipv4         = "0.0.0.0/0"
-  from_port         = 80
-  to_port           = 80
-  ip_protocol       = "tcp"
-}
 
 # Session Manager needs no inbound port; SSH is only opened when the operator supplies a CIDR.
 resource "aws_vpc_security_group_ingress_rule" "demo_ssh" {
@@ -109,8 +100,8 @@ resource "aws_instance" "demo" {
   # checkov:skip=CKV_AWS_135: AWS-managed EBS encryption is sufficient for a disposable demo; a customer-managed KMS key would add hourly cost.
   ami                         = data.aws_ssm_parameter.al2023.value
   instance_type               = var.instance_type
-  subnet_id                   = local.dev_public_subnet_id
-  associate_public_ip_address = true
+  subnet_id                   = "subnet-0a1df84477ec1cdd7"
+  associate_public_ip_address = false
   iam_instance_profile        = aws_iam_instance_profile.demo.name
   vpc_security_group_ids      = [aws_security_group.demo.id]
   user_data = templatefile("${path.module}/user-data.tftpl", {
@@ -141,4 +132,10 @@ resource "aws_instance" "demo" {
   tags = merge(local.tags, {
     Name = "clos-demo-7day"
   })
+}
+# Route private application subnet traffic through NAT Gateway
+resource "aws_route" "private_app_nat" {
+  route_table_id         = "rtb-0e7c7920c30e0b0f7"
+  destination_cidr_block = "0.0.0.0/0"
+  nat_gateway_id         = "nat-07765ea3488b7368e"
 }

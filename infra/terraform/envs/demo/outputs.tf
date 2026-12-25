@@ -1,18 +1,14 @@
-output "demo_public_ip" {
-  description = "Public IPv4 address of the 7-day demo instance."
-  value       = aws_instance.demo.public_ip
-}
-
-output "demo_url" {
-  description = "HTTP URL of the demo dashboard. No TLS: ADR 0034 scopes the demo to HTTP only."
-  value       = "http://${aws_instance.demo.public_ip}"
-}
-
 output "instance_id" {
-  value = aws_instance.demo.id
+  description = "Private EC2 instance ID."
+  value       = aws_instance.demo.id
 }
 
 output "session_manager_command" {
-  description = "AWS CLI command that opens a shell without an SSH key."
+  description = "Open an SSM shell session to the demo instance."
   value       = "aws ssm start-session --target ${aws_instance.demo.id} --region ${var.aws_region}"
+}
+
+output "dashboard_access_command" {
+  description = "Forward local port 8080 to the private instance dashboard on port 80."
+  value       = "aws ssm start-session --target ${aws_instance.demo.id} --document-name AWS-StartPortForwardingSession --parameters '{\"portNumber\":[\"80\"],\"localPortNumber\":[\"8080\"]}' --region ${var.aws_region}"
 }

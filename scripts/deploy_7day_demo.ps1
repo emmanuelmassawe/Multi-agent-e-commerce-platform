@@ -49,7 +49,7 @@ $backend = @(
 if ($LASTEXITCODE -ne 0) { throw 'terraform init failed.' }
 
 $planPath = Join-Path $env:TEMP "clos-demo-$tag.tfplan"
-& terraform -chdir=$envDir plan -input=false -lock=false -out=$planPath `
+& terraform -chdir=$envDir plan -input=false  -out=$planPath `
     -var="aws_region=$region" `
     -var='owner=emma' `
     -var='cost_center=portfolio' `
