@@ -20,9 +20,8 @@ $tag = 'demo-' + [DateTime]::UtcNow.ToString('yyyyMMddHHmmss')
 Write-Host "Image tag: $tag"
 
 $registry = "$account.dkr.ecr.$region.amazonaws.com"
-$login = & $aws ecr get-login-password --region $region --no-cli-pager
-if ($LASTEXITCODE -ne 0) { throw 'ECR login password retrieval failed.' }
-$login | & docker login --username AWS --password-stdin $registry
+$cmd = "`"$aws`" ecr get-login-password --region $region --no-cli-pager | docker login --username AWS --password-stdin $registry"
+& "$env:WINDIR\System32\cmd.exe" /c $cmd
 if ($LASTEXITCODE -ne 0) { throw 'ECR docker login failed.' }
 
 Write-Host 'Building api image...'
