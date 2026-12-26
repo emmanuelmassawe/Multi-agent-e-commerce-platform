@@ -97,3 +97,13 @@ All eight synthetic cases matched their reference decisions in the recorded dete
 The report includes the dataset and prompt fingerprints, source revision and command.
 Live Gemini judge quality on merchant traffic is not measured yet.
 [Per-case results](../benchmarks/results/20261127T165025Z-2b998a3b-agent-evals.json)
+
+## AWS dashboard capacity probe
+
+`benchmarks/aws_locustfile.py` and `benchmarks/run_aws_load.py` provide a bounded,
+authenticated dashboard ramp through the demo's Next.js proxy. The default is
+read-only; run admission is explicitly opt-in. HTTP 429 is reported separately
+as quota/backpressure rather than treated as proof of infrastructure capacity.
+No AWS dashboard capacity result has been recorded yet. Follow the
+[AWS load-test runbook](runbooks/aws-load-test.md), then save the generated JSON
+with its date, source revision, environment and exact command.

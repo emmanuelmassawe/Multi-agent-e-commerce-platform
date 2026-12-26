@@ -84,12 +84,19 @@ if ! curl -fsS http://127.0.0.1:8000/health/ready >/dev/null 2>&1; then
 fi
 
 log "waiting for dashboard"
+dashboard_ready=""
 for _ in $(seq 1 30); do
   if curl -fsS http://127.0.0.1/ >/dev/null 2>&1; then
+    dashboard_ready=1
     break
   fi
   sleep 5
 done
+if [ -z "$dashboard_ready" ]; then
+  log "Dashboard did not become ready; see docker compose logs web"
+  echo "failed" > /var/lib/clos-demo/status.txt
+  exit 1
+fi
 
 if [ -f /opt/clos/.demo-meta ] && grep -q '^PUBLIC_IP=' /opt/clos/.demo-meta; then
   # shellcheck disable=SC1091

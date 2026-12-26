@@ -209,7 +209,7 @@ Region **`eu-north-1`** (ADR 0029), account budget target **USD 20/month** with 
 
 **Applied (idle foundation):** S3 Terraform state with KMS + versioning, CloudTrail state-object audit trail, USD 20 budget, 3-AZ VPC (public/app/isolated data subnets, no NAT in dev per ADR 0031), ECR repositories, ECS Fargate cluster (no tasks), private S3 buckets. Reviewed planning scenario: **USD 4.693/month**; observed account spend **USD 0** for 2026-12-01→08.
 
-**Seven-day demo (ADR 0034):** one `t3.small` EC2 in the applied public subnet runs the trimmed Compose stack with first-boot generated secrets, an in-instance TTL auto-stop at day 7, and `terraform destroy` as the required cleanup — no ALB, NAT, endpoints, RDS, ElastiCache, Amazon MQ or observability services. Cost is **not measured yet**: the [runbook](docs/runbooks/aws-7day-demo.md) requires an Infracost scan of the demo plan before apply.
+**Seven-day demo (ADR 0034):** one `t3.small` EC2 in the applied public subnet runs the trimmed Compose stack with first-boot generated secrets, an in-instance TTL auto-stop at day 7, and `terraform destroy` as the required cleanup — no ALB, NAT, endpoints, RDS, ElastiCache, Amazon MQ or observability services. The account-backed plan is **USD 18.276/month full-month run-rate**, approximately **USD 4.21** for the enforced 7-day TTL window; see the [cost evidence](docs/costs.md) and [runbook](docs/runbooks/aws-7day-demo.md).
 
 **Full platform (planned, gated):** the reproducible cost floor is **USD 266.62/month** before deployment (ALB + NAT + 6 Fargate services + RDS + Redis + Amazon MQ + EC2). Live hosting stays gated by ADR 0033 until a deployable plan passes a complete account-wide cost review.
 
@@ -224,6 +224,7 @@ Raw results with dates, git SHAs and exact commands live in [`docs/benchmarks.md
 | Supervisor routing (500 runs, FakeLLM) | 100% success · **p50 4.43 ms · p95 11.66 ms · p99 21.10 ms** |
 | Tenant-scoped hybrid retrieval (Qdrant) | **recall@5 = 1.00** at 128 and 1,024 points · hybrid **p95 57–67 ms** @128 · **79 ms** @1,024 (beats dense-only at scale) |
 | API admission (Locust, local) | **0 failures** · p95 930 ms → **520 ms** on rerun (CI gate: p95 ≤ 5 s) |
+| AWS dashboard capacity (Locust) | **Not measured yet** — [bounded ramp runbook](docs/runbooks/aws-load-test.md) |
 | Security evaluation | **13/13** injection/isolation/malformed-output cases passed |
 | Golden agent decisions | **8/8** matched reference decisions |
 | Resilience drills | Qdrant outage (API stays up), worker SIGKILL restart 5.2 s, online index migration 28/28 reads OK |
