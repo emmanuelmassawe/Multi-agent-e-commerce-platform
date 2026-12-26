@@ -209,6 +209,9 @@ Honest limits: the gateway is in-app middleware — there is no external WAF yet
 
 
 <img width="1358" height="724" alt="image" src="https://github.com/user-attachments/assets/fb917039-a499-44bb-aa17-834086f4703a" />
+<img width="1364" height="725" alt="image" src="https://github.com/user-attachments/assets/a5058b35-428f-45e2-8d5c-3a6386a47681" />
+
+
 
 Region **`eu-north-1`** (ADR 0029), account budget target **USD 20/month** with AWS Budgets 80%/100% alerts.
 
