@@ -1,4 +1,6 @@
 # CLOS
+<img width="1366" height="643" alt="image" src="https://github.com/user-attachments/assets/fed342d7-706e-4593-94fe-07b2c7004ddf" />
+
 
 **Commerce & Logistics Operating System** — a multi-tenant, production-grade multi-agent platform that lets merchants simultaneously track shipments, set competitive prices, manage inventory, and answer customers through AI agents with human-in-the-loop control.
 
