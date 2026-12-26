@@ -210,6 +210,12 @@ Honest limits: the gateway is in-app middleware — there is no external WAF yet
 
 <img width="1358" height="724" alt="image" src="https://github.com/user-attachments/assets/fb917039-a499-44bb-aa17-834086f4703a" />
 <img width="1364" height="725" alt="image" src="https://github.com/user-attachments/assets/a5058b35-428f-45e2-8d5c-3a6386a47681" />
+<img width="1363" height="726" alt="image" src="https://github.com/user-attachments/assets/52fb7607-bbe4-4e7b-9b65-2fd89969b8d7" />
+<img width="1366" height="725" alt="image" src="https://github.com/user-attachments/assets/0289e945-9536-4290-9aad-f0aa3e382f3f" />
+<img width="1360" height="722" alt="image" src="https://github.com/user-attachments/assets/b45d54e7-3ab9-4142-b201-ea1d80d0bf4f" />
+
+
+
 
 
 
