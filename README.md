@@ -256,5 +256,9 @@ See [`docs/runbooks/local-database.md`](docs/runbooks/local-database.md) for the
 <img width="1353" height="641" alt="image" src="https://github.com/user-attachments/assets/39c6eb79-cce3-4ccd-87d6-ad41c867a25c" />
 <img width="1360" height="644" alt="image" src="https://github.com/user-attachments/assets/28e5396f-2b92-4496-91f2-e98a3a5064e4" />
 <img width="1365" height="647" alt="image" src="https://github.com/user-attachments/assets/6ba727ca-430d-496e-9e0c-5feb6d553ab5" />
+<img width="1361" height="647" alt="image" src="https://github.com/user-attachments/assets/0c6f55f9-368d-4298-bfc6-3bd4d2e88827" />
+<img width="1362" height="646" alt="image" src="https://github.com/user-attachments/assets/b6adc450-f467-4157-9bc4-eea88e4a9701" />
+
+
 
 
