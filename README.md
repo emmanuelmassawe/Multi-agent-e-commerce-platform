@@ -207,6 +207,9 @@ Honest limits: the gateway is in-app middleware — there is no external WAF yet
 
 ## AWS deployment status
 
+
+<img width="1358" height="724" alt="image" src="https://github.com/user-attachments/assets/fb917039-a499-44bb-aa17-834086f4703a" />
+
 Region **`eu-north-1`** (ADR 0029), account budget target **USD 20/month** with AWS Budgets 80%/100% alerts.
 
 **Applied (idle foundation):** S3 Terraform state with KMS + versioning, CloudTrail state-object audit trail, USD 20 budget, 3-AZ VPC (public/app/isolated data subnets, no NAT in dev per ADR 0031), ECR repositories, ECS Fargate cluster (no tasks), private S3 buckets. Reviewed planning scenario: **USD 4.693/month**; observed account spend **USD 0** for 2026-12-01→08.
