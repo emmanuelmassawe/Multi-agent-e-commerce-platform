@@ -31,7 +31,7 @@ State lives in the existing state bucket under `clos/demo/terraform.tfstate`. Th
 
 ## Cost review before apply (required)
 
-The demo plan's cost is **not measured yet**. Before applying:
+The account-backed demo plan was measured in [cost evidence](../costs.md): **USD 18.276/month** full-month run-rate and approximately **USD 4.21** for the enforced 7-day TTL window. Re-run the gate whenever the plan or its inputs change:
 
 1. `terraform -chdir=infra/terraform/envs/demo show -json <plan> > <temp>/clos-demo.tfplan.json`
 2. `infracost scan --json --currency USD <temp>/clos-demo.tfplan.json`
@@ -43,6 +43,10 @@ The demo plan's cost is **not measured yet**. Before applying:
 - From the instance: `docker compose ps` (all services running/healthy), `curl -fsS http://127.0.0.1:8000/health/ready`, `curl -fsSI http://127.0.0.1/`.
 - Login at the dashboard URL, open the dashboard, confirm agent runs reach approval/queue states.
 - `systemctl status clos-demo-autostop.service` is active; `cat /var/lib/clos-demo/expire.epoch` holds an epoch about `ttl_days` after deploy (the authoritative TTL — Terraform does not own it, so plans stay at `No changes`).
+
+## Capacity probe
+
+For a bounded synthetic dashboard load test, see [AWS dashboard capacity probe](aws-load-test.md). It is read-only by default, respects the demo's quota limits, and does not establish production capacity.
 
 ## Teardown (day 7 and earlier)
 
