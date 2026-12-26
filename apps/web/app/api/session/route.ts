@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { sessionCookieOptions } from "../../../lib/cookies";
+import { isSameOrigin } from "../../../lib/origin";
 
 const apiUrl = process.env.CLOS_API_URL ?? "http://127.0.0.1:8000";
 
 export async function POST(request: NextRequest) {
-  const origin = request.headers.get("origin");
-  if (origin && new URL(origin).host !== request.nextUrl.host) {
+  if (!isSameOrigin(request)) {
     return NextResponse.json({ detail: "Origin mismatch" }, { status: 403 });
   }
   let credentials: unknown;
@@ -38,12 +38,21 @@ export async function POST(request: NextRequest) {
 }
 
 export async function DELETE(request: NextRequest) {
-  const origin = request.headers.get("origin");
-  if (origin && new URL(origin).host !== request.nextUrl.host) {
+  if (!isSameOrigin(request)) {
     return NextResponse.json({ detail: "Origin mismatch" }, { status: 403 });
   }
   const response = NextResponse.json({ ok: true });
-  response.cookies.delete("clos_access");
-  response.cookies.delete("clos_refresh");
+  // Match the login attributes, including Secure and path, so logout also
+  // expires the original cookies in both HTTP demos and HTTPS production.
+  response.cookies.set("clos_access", "", {
+    ...sessionCookieOptions,
+    maxAge: 0,
+    expires: new Date(0),
+  });
+  response.cookies.set("clos_refresh", "", {
+    ...sessionCookieOptions,
+    maxAge: 0,
+    expires: new Date(0),
+  });
   return response;
 }

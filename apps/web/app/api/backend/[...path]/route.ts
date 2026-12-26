@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import { sessionCookieOptions } from "../../../../lib/cookies";
+import { isSameOrigin } from "../../../../lib/origin";
 
 const apiUrl = process.env.CLOS_API_URL ?? "http://127.0.0.1:8000";
 const readable = [
@@ -29,8 +30,7 @@ async function forward(request: NextRequest, path: string[], method: "GET" | "PO
   if (!(method === "GET" ? readable : writable).some((pattern) => pattern.test(route))) {
     return NextResponse.json({ detail: "Unknown dashboard resource" }, { status: 404 });
   }
-  const origin = request.headers.get("origin");
-  if (method !== "GET" && origin && new URL(origin).host !== request.nextUrl.host) {
+  if (method !== "GET" && !isSameOrigin(request)) {
     return NextResponse.json({ detail: "Origin mismatch" }, { status: 403 });
   }
   let access = request.cookies.get("clos_access")?.value;
