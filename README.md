@@ -253,3 +253,8 @@ Synthetic/fake-LLM figures measure local overhead — they are not production th
 Run schema migrations with `uv run alembic upgrade head` using `DATABASE_ADMIN_URL`. The API uses the restricted `DATABASE_URL` role. Set `AUTH_JWT_SECRET` to a random secret before enabling auth routes. Create the initial owner only through `uv run python -m clos.adapters.db.seed` with `SEED_TENANT_SLUG`, `SEED_OWNER_EMAIL`, and `SEED_OWNER_PASSWORD` set in the environment.
 
 See [`docs/runbooks/local-database.md`](docs/runbooks/local-database.md) for the local database setup and `CODEX_MASTER_PROMPT.md` for the phased implementation plan. The [customer memory runbook](docs/runbooks/customer-memory.md) covers uploading policies, retrieving customer-scoped evidence, erasing private memory, and rebuilding the Qdrant index.
+<img width="1353" height="641" alt="image" src="https://github.com/user-attachments/assets/39c6eb79-cce3-4ccd-87d6-ad41c867a25c" />
+<img width="1360" height="644" alt="image" src="https://github.com/user-attachments/assets/28e5396f-2b92-4496-91f2-e98a3a5064e4" />
+<img width="1365" height="647" alt="image" src="https://github.com/user-attachments/assets/6ba727ca-430d-496e-9e0c-5feb6d553ab5" />
+
+
