@@ -49,6 +49,16 @@ resource "aws_security_group" "demo" {
   }
 }
 
+resource "aws_vpc_security_group_egress_rule" "demo_https" {
+  security_group_id = aws_security_group.demo.id
+
+  description = "Allow outbound HTTPS for SSM, ECR, Docker image pulls and package downloads"
+
+  cidr_ipv4   = "0.0.0.0/0"
+  from_port   = 443
+  to_port     = 443
+  ip_protocol = "tcp"
+}
 
 # Session Manager needs no inbound port; SSH is only opened when the operator supplies a CIDR.
 resource "aws_vpc_security_group_ingress_rule" "demo_ssh" {
